@@ -184,6 +184,7 @@ section{display:flex;flex-direction:column;gap:12px}
     <div class="top">
       <div><div class="eyebrow">Stock · guiones de rodaje</div><h1>Sesiones</h1></div>
       <button class="primary" id="btnNew">+ Nueva sesión</button>
+      <a class="ghost" href="org.html" style="text-decoration:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:inherit;font-weight:600">Organización</a>
     </div>
     <div class="row" style="margin:14px 0 4px;justify-content:space-between">
       <label class="sw"><input type="checkbox" id="showArch"> Ver archivadas</label>
@@ -231,6 +232,13 @@ const parteOn=s=>!!(s.destino&&s.destino.micros&&s.destino.stocksy);
 const LS_DATA="cuaderno.sesiones", LS_URL="cuaderno.url", LS_PEND="cuaderno.pendientes";
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const uid=()=>Math.random().toString(36).slice(2,9);
+/* Organización de sesiones (la rellena la organizadora en org.html, misma hoja). Aquí solo se LEE para saber qué días están listos. */
+let ORGS=ls.get("cuaderno.org",[]);
+function orgFalta(o){const f=[];if(!o.hora)f.push("hora");if(!o.lugar)f.push("lugar");const ms=o.modelos||[];if(!ms.length)f.push("modelos");
+  ms.forEach(m=>{const x=[];if(!m.nombre||m.nombre.trim().split(/\s+/).length<2)x.push("nombre");if(!m.direccion)x.push("dirección");
+    if(!String(m.telefono||"").replace(/\D/g,""))x.push("teléfono");if(!/\S+@\S+\.\S+/.test(m.email||""))x.push("email");if(!/\d/.test(m.nacimiento||""))x.push("nacimiento");
+    if(x.length)f.push((m.apodo||m.nombre||"modelo")+": "+x.join(", "))});return f}
+const orgDe=fecha=>fecha?ORGS.filter(o=>!o.archivada&&o.fecha===fecha):[];
 
 /* Pasa una sesión guardada con el formato antiguo al nuevo, sin perder nada. */
 function normalize(s){
@@ -284,7 +292,10 @@ async function sync(){
     const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now());
     const j=await r.json(); if(!j.ok)throw new Error(j.error||"error");
     let changed=false;
+    const orgRem=j.sesiones.filter(x=>x&&x.tipo==="org");
+    if(JSON.stringify(orgRem)!==JSON.stringify(ORGS)){ORGS=orgRem;ls.set("cuaderno.org",ORGS);changed=true}
     for(const s of j.sesiones){
+      if(s&&s.tipo==="org")continue;   // organización de sesiones (org.html): no es una sesión del Cuaderno
       const mine=store[s.id];
       if(pending.has(s.id))continue;
       if(!mine||(s.actualizada||"")>(mine.actualizada||"")){store[s.id]=normalize(s);changed=true}
@@ -321,9 +332,9 @@ function progreso(s){
 
 function renderList(){
   const arch=$("#showArch").checked;
-  const rows=Object.values(store).filter(s=>!!s.archivada===arch).sort((a,b)=>(a.fecha||"9999").localeCompare(b.fecha||"9999"));
+  const rows=Object.values(store).filter(s=>s.tipo!=="org"&&!!s.archivada===arch).sort((a,b)=>(a.fecha||"9999").localeCompare(b.fecha||"9999"));
   const el=$("#list");
-  if(!rows.length){el.innerHTML=`<div class="empty card">${arch?"No hay sesiones archivadas.":"Aún no hay sesiones. Pulsa <b>+ Nueva sesión</b>."}</div>`;return}
+  if(!rows.length){el.innerHTML=`<div class="empty card">${arch?"No hay sesiones archivadas.":"Aún no hay sesiones. Pulsa <b>+ Nueva sesión</b>."}</div>`+(arch?"":orgSueltas());return}
   el.innerHTML=rows.map(s=>{
     const props=s.props||[],have=props.filter(p=>p.tengo).length;
     const pr=progreso(s), done=pr.reduce((a,x)=>a+x[0],0), tot=pr.reduce((a,x)=>a+x[1],0);
@@ -335,10 +346,20 @@ function renderList(){
         <span class="mins">${(s.conceptos||[]).length} conceptos · ${mins(s)} min</span></span>
       <span class="meta">
         <span class="pill ${props.length&&have===props.length?'ok':'no'}">Props ${have}/${props.length}</span>
-        <span class="pill ${tot&&done===tot?'ok':''}">Hecho ${done}/${tot}</span></span>
-    </button>`}).join("");
+        <span class="pill ${tot&&done===tot?'ok':''}">Hecho ${done}/${tot}</span>
+        ${(()=>{const os=orgDe(s.fecha);if(!os.length)return s.fecha&&s.fecha>=hoyISO()?'<span class="pill no">Sin organizar</span>':'';
+          const f=os.flatMap(orgFalta),guion=(s.conceptos||[]).length>0,conf=os.every(o=>o.confirmada);
+          return f.length?`<span class="pill no" title="${esc(f.join(" · "))}">Organización: falta info</span>`:!conf?'<span class="pill no">Organización: sin confirmar</span>':`<span class="pill ok">Organizada ✓</span>${guion?'<span class="pill ok">LISTA 100 %</span>':''}`})()}</span>
+    </button>`}).join("")+(arch?"":orgSueltas());
 }
 
+const hoyISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+/* Días organizados por ella que aún no tienen sesión (guion) en el Cuaderno */
+function orgSueltas(){const con=new Set(Object.values(store).filter(s=>s.tipo!=="org"&&!s.archivada).map(s=>s.fecha));
+  return ORGS.filter(o=>!o.archivada&&o.fecha&&o.fecha>=hoyISO()&&!con.has(o.fecha)).sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(o=>{const f=orgFalta(o);
+    return `<a class="card sess" href="org.html" style="text-decoration:none;color:inherit"><span class="n">${esc(o.fecha)} · ${esc(o.lugar||"sin lugar")}</span>
+      <span class="meta"><span>${esc((o.modelos||[]).map(m=>m.apodo||m.nombre).join(", "))}</span></span>
+      <span class="meta"><span class="pill ${f.length||!o.confirmada?"no":"ok"}">${f.length?"Organización: falta info":!o.confirmada?"Organización: sin confirmar":"Organizada ✓"}</span><span class="pill no">Sin guion</span></span></a>`}).join("")}
 function onRemoteChange(){
   if(!cur){renderList();return}
   const remote=store[cur.id];

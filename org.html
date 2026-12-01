@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Session Planner</title>
+<link rel="manifest" href="org.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<meta name="theme-color" content="#0f766e">
+<style>
+:root{--bg:#f3f4f1;--card:#fff;--fg:#1c1c1a;--muted:#6b6b66;--line:#dcdcd6;--ok:#15803d;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--acc:#0f766e;--accfg:#fff;--chip:#ecece6}
+@media (prefers-color-scheme:dark){:root{--bg:#121211;--card:#1d1d1b;--fg:#ecebe6;--muted:#9c9b94;--line:#33332f;--ok:#4ade80;--okbg:#14321f;--warn:#fbbf24;--warnbg:#3a2d0c;--acc:#14b8a6;--accfg:#06201d;--chip:#2a2a27;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+main{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:22px;margin:4px 0 0}h2{font-size:15px;margin:10px 0 0;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+textarea{width:100%;min-height:150px;font:15px/1.35 inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);resize:vertical}
+select,input[type=url]{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+button{font:inherit;border:0;border-radius:10px;padding:12px 14px;cursor:pointer;background:var(--chip);color:var(--fg)}
+button.p{background:var(--acc);color:var(--accfg);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}
+.date{font-size:19px;font-weight:700}.sub{color:var(--muted);font-size:14px;word-break:break-word}
+.mod{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:3px}
+.mod b{font-size:15px}.miss{color:var(--warn);font-size:14px}.fine{color:var(--ok);font-size:14px}.minor{color:var(--muted);font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px}
+.cal div{border-radius:8px;padding:6px 0;background:var(--chip);min-width:0}
+.cal .h{background:none;color:var(--muted);font-size:11px;padding:0}
+.cal .g{background:var(--okbg);color:var(--ok);font-weight:700}.cal .a{background:var(--warnbg);color:var(--warn);font-weight:700}
+.cal .t{outline:2px solid var(--acc)}.cal .o{opacity:.45}
+#msg{font-size:14px;min-height:20px}
+details summary{cursor:pointer;color:var(--muted);font-size:14px}
+pre{white-space:pre-wrap;word-break:break-word;font:13px/1.35 ui-monospace,Menlo,monospace;background:var(--bg);border-radius:8px;padding:8px;margin:6px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Session Planner</h1>
+  <details class="card"><summary><b>How it works</b></summary>
+    <div class="sub">1. Paste here the same message you send on WhatsApp (session details and model details) and press <b>Save</b>.<br>
+    2. The app shows what is still missing for each model.<br>
+    3. When everything is arranged, tick <b>This session is 100% organized</b>. The day turns green.<br>
+    You can paste again any time to add or correct details. Nothing is deleted.</div></details>
+
+  <div class="card" id="setup" hidden>
+    <b>Connect once</b>
+    <span class="sub">Open the invite link you received, or paste the sheet address (ends in /exec).</span>
+    <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="p" id="cfgSave">Connect</button>
+  </div>
+
+  <div class="card" id="paste">
+    <b>Paste the WhatsApp message</b>
+    <textarea id="txt" placeholder="Paste here exactly what you send in WhatsApp: session details and/or model details (Date, Time, Location, Model, Full name, Address, Phone, E-mail, Birthday…)"></textarea>
+    <select id="target"></select>
+    <div class="row"><button class="p" id="save" style="flex:1">Save</button><button id="invite">Invite link</button></div>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card"><b>Next 5 weeks</b><div class="cal" id="cal"></div>
+    <div class="row sub"><span class="pill ok">100% ready</span><span class="pill warn">missing info / not confirmed</span></div></div>
+
+  <h2>Upcoming</h2><div id="up" style="display:flex;flex-direction:column;gap:12px"></div>
+  <details id="pastBox" hidden><summary>Past sessions</summary><div id="past" style="display:flex;flex-direction:column;gap:12px;margin-top:10px"></div></details>
+</main>
+<script>
+"use strict";
+/* Session Planner (organización de sesiones). Guarda en la MISMA hoja que el Cuaderno de Sesiones (misma URL /exec, misma clave de
+   localStorage "cuaderno.url"), como registros con tipo:"org" e id "org_…". El Cuaderno los oculta de su lista. Nunca borra nada:
+   cada pegado se conserva entero en `pegados`. */
+const LS_URL="cuaderno.url", LS_ORG="cuaderno.org";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const HOY=iso(new Date());
+let ORG=ls.get(LS_ORG,[]);
+
+/* ---------- enlace de invitación: #u=<base64 de la URL /exec> (el # no viaja al servidor) ---------- */
+(function(){const m=/[#&]u=([A-Za-z0-9_\-=]+)/.exec(location.hash);if(!m)return;
+  try{const u=atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));if(/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(u))ls.set(LS_URL,u)}catch(e){}
+  try{history.replaceState(null,"",location.pathname)}catch(e){}})();
+const url=()=>ls.get(LS_URL,"");
+
+/* ---------- lectura del texto pegado ---------- */
+const MES={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12,ene:1,abr:4,ago:8,dic:12};
+function fecha(s,futuro){ s=String(s||"").trim(); let m;
+  if(m=/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(s))return fmt(+m[1],+m[2],+m[3]);
+  if(m=/(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/.exec(s))return fmt(anio(+m[3]),+m[2],+m[1]);
+  if(m=/(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?\s*(\d{2,4})?/.exec(s)){const mo=MES[m[2].slice(0,4).toLowerCase()]||MES[m[2].slice(0,3).toLowerCase()];if(mo)return fmt(m[3]?anio(+m[3]):prox(mo,+m[1],futuro),mo,+m[1])}
+  if(m=/([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{2,4})?/.exec(s)){const mo=MES[m[1].slice(0,4).toLowerCase()]||MES[m[1].slice(0,3).toLowerCase()];if(mo)return fmt(m[3]?anio(+m[3]):prox(mo,+m[2],futuro),mo,+m[2])}
+  return "";}
+function anio(y){if(y>2400)y-=543;/* año budista */ return y<100?(y>30?1900+y:2000+y):y}
+function prox(mo,d,futuro){const n=new Date(),y=n.getFullYear();if(!futuro)return y;return fmt(y,mo,d)<HOY?y+1:y}
+function fmt(y,m,d){if(!(m>=1&&m<=12&&d>=1&&d<=31))return"";return y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function tel(s){let t=String(s||"").replace(/[^\d+]/g,"");if(!t)return"";
+  if(t.startsWith("00"))t="+"+t.slice(2);
+  if(t.startsWith("+660"))t="+66"+t.slice(4);
+  if(/^0\d{8,9}$/.test(t))t="+66"+t.slice(1);
+  if(/^66\d{8,9}$/.test(t))t="+"+t;
+  return t}
+const limpia=l=>l.replace(/[⁠﻿￼​-‍]/g,"").replace(/^[\s•·\-*–—]+/,"").trim();
+const CAB=[["fecha",/^(date|day)\b/i],["hora",/^time\b/i],["budget",/^(budget|rate|fee|pay)\b/i],["lugar",/^(location|place|venue)\b/i],["concepto",/^concept\b/i],["dress",/^(dress\s*code|outfits?|wardrobe)\b/i],["lista",/^models?\b/i]];
+const CAM=[["nombre",/^(full\s*name|name)\b/i],["direccion",/^(full\s*)?address\b/i],["telefono",/^(phone|tel|mobile|whats\s*app)\b/i],["email",/^e-?mail\b/i],["nacimiento",/^(birth\s*day|birth\s*date|date\s*of\s*birth|dob|born)\b/i]];
+function leer(texto){
+  const r={cab:{},modelos:[],lista:null}; let cur=null;
+  String(texto||"").split(/\r?\n/).forEach(raw=>{
+    const l=limpia(raw); if(!l)return;
+    const i=l.indexOf(":"); const k=i>=0?l.slice(0,i).trim():l, v=i>=0?l.slice(i+1).trim():"";
+    const c=CAM.find(x=>x[1].test(k));
+    if(c&&i>=0){ if(!cur){cur={apodo:""};r.modelos.push(cur)} if(v)cur[c[0]]=v; return }
+    const h=CAB.find(x=>x[1].test(k));
+    if(h&&i>=0&&v){ if(h[0]==="lista")r.lista=v.split(/,|&|\band\b|\//i).map(x=>x.trim()).filter(Boolean); else r.cab[h[0]]=v; cur=null; return }
+    if(i>=0&&!v&&k.length<=40&&!/\s{2,}/.test(k)){ cur={apodo:k.replace(/^model\s*/i,"").trim()||k}; r.modelos.push(cur); return }   // "Tyfoon:" abre el bloque de un modelo
+    if(i<0&&l.length<=30&&/^[\p{L}\p{M}'’. -]+$/u.test(l)&&!cur){ cur={apodo:l}; r.modelos.push(cur); return }                        // apodo suelto en una línea
+  });
+  r.modelos=r.modelos.filter(m=>m.apodo||m.nombre||m.telefono||m.email||m.direccion||m.nacimiento);
+  return r}
+
+/* ---------- estado de una sesión ---------- */
+function faltaModelo(m){const f=[];
+  if(!m.nombre||m.nombre.trim().split(/\s+/).length<2)f.push("full name");
+  if(!m.direccion)f.push("address");
+  if(!tel(m.telefono))f.push("phone");
+  if(!/\S+@\S+\.\S+/.test(m.email||""))f.push("e-mail");
+  if(!fecha(m.nacimiento))f.push("birthday");
+  return f}
+function menor(m){const f=[];if(m.direccion){if(!/\d/.test(m.direccion.replace(/\b\d{5}\b/g,"")))f.push("house number");if(!/\b\d{5}\b/.test(m.direccion))f.push("zip code")}return f}
+function estado(s){const f=[];
+  if(!s.fecha)f.push("date"); if(!s.hora)f.push("time"); if(!s.lugar)f.push("location");
+  const ms=s.modelos||[]; if(!ms.length)f.push("models");
+  ms.forEach(m=>{const x=faltaModelo(m);if(x.length)f.push((m.apodo||m.nombre||"model")+": "+x.join(", "))});
+  return f}
+
+/* ---------- guardar un pegado ---------- */
+function igual(a,b){return String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase()}
+function aplicar(texto,destino){
+  const p=leer(texto); const f=p.cab.fecha?fecha(p.cab.fecha,true):"";
+  let s=null;
+  if(destino&&destino!=="auto")s=ORG.find(x=>x.id===destino)||null;
+  if(!s&&f){const c=ORG.filter(x=>!x.archivada&&x.fecha===f); s=c.find(x=>!p.cab.hora||!x.hora||igual(x.hora,p.cab.hora))||null;
+    if(!s){s={id:"org_"+f.replace(/-/g,"")+"_"+uid(),tipo:"org",fecha:f,modelos:[],pegados:[],creada:new Date().toISOString()};ORG.push(s)}}
+  if(!s){const prox=ORG.filter(x=>!x.archivada&&x.fecha>=HOY).sort((a,b)=>a.fecha<b.fecha?-1:1); if(prox.length===1)s=prox[0]}
+  if(!s)return{error:p.modelos.length?"I can't tell which session these models belong to. Choose the session in the list above and press Save again.":"I couldn't find a Date in the text. Add a line like “Date: 2 Dec 2026”, or choose the session in the list."};
+  if(f)s.fecha=f;
+  ["hora","budget","lugar","concepto","dress"].forEach(k=>{if(p.cab[k])s[k]=p.cab[k]});
+  if(s.lugar){const m=/(https?:\/\/\S+)/.exec(s.lugar);if(m){s.mapa=m[1];s.lugar=s.lugar.replace(m[1],"").replace(/[\s\-–—:]+$/,"").trim()||s.lugar}}
+  const pon=m=>{let d=(s.modelos||[]).find(x=>(m.apodo&&igual(x.apodo,m.apodo))||(m.nombre&&igual(x.nombre,m.nombre)));
+    if(!d){d={id:uid(),apodo:m.apodo||""};s.modelos.push(d)} ["apodo","nombre","direccion","telefono","email","nacimiento"].forEach(k=>{if(m[k])d[k]=m[k]})};
+  (p.lista||[]).forEach(a=>pon({apodo:a})); p.modelos.forEach(pon);
+  s.modelos=s.modelos.filter(m=>m.apodo||m.nombre);
+  s.pegados=(s.pegados||[]).concat([{t:new Date().toISOString(),texto:String(texto)}]);
+  s.nombre="ORG "+s.fecha+(s.lugar?" · "+s.lugar:""); s.actualizada=new Date().toISOString();
+  return{s,nuevos:p.modelos.length,cab:Object.keys(p.cab).length}}
+
+/* ---------- sincronización con la hoja ---------- */
+async function traer(){const u=url();if(!u)return;
+  try{const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now());const j=await r.json();
+    if(j&&j.ok){const rem=(j.sesiones||[]).filter(x=>x&&x.tipo==="org");const por={};ORG.forEach(x=>por[x.id]=x);
+      rem.forEach(x=>{if(!por[x.id]||String(x.actualizada||"")>=String(por[x.id].actualizada||""))por[x.id]=x});
+      ORG=Object.values(por);ls.set(LS_ORG,ORG);pintar()}}catch(e){}}
+async function subir(s){const u=url();if(!u)return false;
+  try{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({sesiones:[s]})});const j=await r.json();return!!(j&&j.ok)}catch(e){return false}}
+
+/* ---------- pantalla ---------- */
+const DIA=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MESN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function bonita(f){if(!f)return"No date";const d=new Date(f+"T12:00:00");return DIA[d.getDay()]+" "+d.getDate()+" "+MESN[d.getMonth()]+" "+d.getFullYear()}
+const lista=s=>!estado(s).length&&!!s.confirmada;
+function tarjeta(s){const f=estado(s),ok=lista(s);
+  let h='<div class="card"><div class="row" style="justify-content:space-between"><span class="date">'+esc(bonita(s.fecha))+(s.hora?' · '+esc(s.hora):'')+'</span><span class="pill '+(ok?'ok">100% READY ✓':(f.length?'warn">MISSING INFO':'warn">NOT CONFIRMED'))+'</span></div>';
+  h+='<div class="sub">'+esc(s.lugar||"No location yet")+(s.mapa?' · <a href="'+esc(s.mapa)+'" target="_blank" rel="noopener">map</a>':'')+'</div>';
+  if(s.concepto)h+='<div class="sub">'+esc(s.concepto)+'</div>';
+  if(s.dress||s.budget)h+='<div class="sub">'+[s.dress&&"Dress: "+esc(s.dress),s.budget&&"Budget: "+esc(s.budget)].filter(Boolean).join(" · ")+'</div>';
+  ["date","time","location","models"].forEach(k=>{if(f.includes(k))h+='<div class="miss">Missing: '+k+'</div>'});
+  (s.modelos||[]).forEach(m=>{const x=faltaModelo(m),y=menor(m);
+    h+='<div class="mod"><b>'+esc(m.apodo||m.nombre)+(m.apodo&&m.nombre?' <span class="sub">· '+esc(m.nombre)+'</span>':'')+'</b>'+
+      (x.length?'<span class="miss">Missing: '+esc(x.join(", "))+'</span>':'<span class="fine">All details ✓</span>')+
+      (y.length?'<span class="minor">Address without '+esc(y.join(" or "))+'</span>':'')+'</div>'});
+  if(s.releases)h+='<div class="fine">Model releases prepared ✓</div>';
+  h+='<label class="row" style="border-top:1px solid var(--line);padding-top:10px;font-weight:700"><input type="checkbox" data-conf="'+esc(s.id)+'"'+(s.confirmada?' checked':'')+' style="width:22px;height:22px"> This session is 100% organized</label>'+
+     (s.confirmada&&f.length?'<div class="miss">Confirmed, but some details are still missing (see above).</div>':'');
+  h+='<details><summary>Pasted text ('+(s.pegados||[]).length+')</summary>'+(s.pegados||[]).map(p=>'<pre>'+esc(p.texto)+'</pre>').join("")+'</details></div>';
+  return h}
+function pintar(){
+  $("#setup").hidden=!!url(); $("#invite").hidden=!url();
+  const vivas=ORG.filter(x=>!x.archivada).sort((a,b)=>(a.fecha||"9")<(b.fecha||"9")?-1:1);
+  const up=vivas.filter(x=>!x.fecha||x.fecha>=HOY), past=vivas.filter(x=>x.fecha&&x.fecha<HOY).reverse();
+  $("#up").innerHTML=up.map(tarjeta).join("")||'<div class="sub">No sessions yet. Paste the first WhatsApp message above.</div>';
+  $("#past").innerHTML=past.map(tarjeta).join(""); $("#pastBox").hidden=!past.length;
+  const sel=$("#target"),v=sel.value;
+  sel.innerHTML='<option value="auto">Session: find it by the Date in the text</option>'+up.map(s=>'<option value="'+esc(s.id)+'">Add to: '+esc(bonita(s.fecha))+(s.hora?' · '+esc(s.hora):'')+'</option>').join("");
+  if([...sel.options].some(o=>o.value===v))sel.value=v;
+  // calendario: 5 semanas desde el lunes de esta semana
+  const d0=new Date();d0.setHours(12,0,0,0);d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
+  const por={};vivas.forEach(s=>{if(s.fecha){const ok=lista(s);por[s.fecha]=por[s.fecha]===false?false:ok}});
+  let c=["M","T","W","T","F","S","S"].map(x=>'<div class="h">'+x+'</div>').join("");
+  for(let i=0;i<35;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);const k=iso(d);
+    c+='<div class="'+(k in por?(por[k]?"g":"a"):"")+(k===HOY?" t":"")+(k<HOY?" o":"")+'">'+d.getDate()+(d.getDate()===1||i===0?'<br><span style="font-size:10px">'+MESN[d.getMonth()]+'</span>':'')+'</div>'}
+  $("#cal").innerHTML=c}
+
+document.addEventListener("change",async e=>{const id=e.target&&e.target.dataset&&e.target.dataset.conf;if(!id)return;
+  const s=ORG.find(x=>x.id===id);if(!s)return;s.confirmada=e.target.checked;s.actualizada=new Date().toISOString();ls.set(LS_ORG,ORG);pintar();
+  if(!(await subir(s)))ls.set("cuaderno.org.pend",[...new Set(ls.get("cuaderno.org.pend",[]).concat([s.id]))])});
+$("#save").onclick=async()=>{const t=$("#txt").value.trim(),m=$("#msg");if(!t){m.textContent="Paste the message first.";return}
+  const r=aplicar(t,$("#target").value);if(r.error){m.innerHTML='<span class="miss">'+esc(r.error)+'</span>';return}
+  ls.set(LS_ORG,ORG);pintar();const f=estado(r.s);
+  m.innerHTML='Saved to <b>'+esc(bonita(r.s.fecha))+'</b>. '+(f.length?'<span class="miss">Still missing: '+esc(f.join(" · "))+'</span>':'<span class="fine">All details are in ✓'+(r.s.confirmada?'':' — now tick “This session is 100% organized” below.')+'</span>');
+  $("#txt").value="";$("#target").value="auto";
+  if(!url()){m.innerHTML+=' <span class="miss">(Not connected: saved only on this phone.)</span>';return}
+  const ok=await subir(r.s);if(!ok)m.innerHTML+=' <span class="miss">(No connection: it will be sent when you open the app again.)</span>';else ls.set("cuaderno.org.pend",ls.get("cuaderno.org.pend",[]).filter(i=>i!==r.s.id));
+  if(!ok)ls.set("cuaderno.org.pend",[...new Set(ls.get("cuaderno.org.pend",[]).concat([r.s.id]))])};
+$("#cfgSave").onclick=()=>{const u=$("#cfgUrl").value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(u)){$("#msg").textContent="That address should end in /exec.";return}ls.set(LS_URL,u);pintar();traer()};
+$("#invite").onclick=async()=>{const l=location.origin+location.pathname+"#u="+btoa(url()).replace(/\+/g,"-").replace(/\//g,"_");
+  try{await navigator.clipboard.writeText(l);$("#msg").textContent="Invite link copied. Send it only to your organizer: it gives access to the planner."}
+  catch(e){$("#txt").value=l;$("#txt").select();$("#msg").textContent="Copy this link and send it only to your organizer."}};
+async function arranque(){pintar();
+  for(const id of ls.get("cuaderno.org.pend",[])){const s=ORG.find(x=>x.id===id);if(s&&await subir(s))ls.set("cuaderno.org.pend",ls.get("cuaderno.org.pend",[]).filter(i=>i!==id))}
+  await traer()}
+arranque();setInterval(traer,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)traer()});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
