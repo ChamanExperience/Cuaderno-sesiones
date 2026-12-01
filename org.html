@@ -48,9 +48,9 @@ pre{white-space:pre-wrap;word-break:break-word;font:13px/1.35 ui-monospace,Menlo
     You can paste again any time to add or correct details. Nothing is deleted.</div></details>
 
   <div class="card" id="setup" hidden>
-    <b>Connect once</b>
-    <span class="sub">Open the invite link you received, or paste the sheet address (ends in /exec).</span>
-    <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <b style="color:var(--warn)">⚠ Not connected yet — Chaman cannot see your sessions</b>
+    <span class="sub">Copy the invite link Chaman sent you in WhatsApp, paste it here and tap Connect. You only do this once. Sessions you already saved on this phone will be sent automatically.</span>
+    <input type="text" id="cfgUrl" placeholder="Paste the invite link here" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button class="p" id="cfgSave">Connect</button>
   </div>
 
@@ -215,13 +215,21 @@ $("#save").onclick=async()=>{const t=$("#txt").value.trim(),m=$("#msg");if(!t){m
   if(!url()){m.innerHTML+=' <span class="miss">(Not connected: saved only on this phone.)</span>';return}
   const ok=await subir(r.s);if(!ok)m.innerHTML+=' <span class="miss">(No connection: it will be sent when you open the app again.)</span>';else ls.set("cuaderno.org.pend",ls.get("cuaderno.org.pend",[]).filter(i=>i!==r.s.id));
   if(!ok)ls.set("cuaderno.org.pend",[...new Set(ls.get("cuaderno.org.pend",[]).concat([r.s.id]))])};
-$("#cfgSave").onclick=()=>{const u=$("#cfgUrl").value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(u)){$("#msg").textContent="That address should end in /exec.";return}ls.set(LS_URL,u);pintar();traer()};
+$("#cfgSave").onclick=async()=>{let u=$("#cfgUrl").value.trim();const mm=/[#&]u=([A-Za-z0-9_\-=]+)/.exec(u);
+  if(mm){try{u=atob(mm[1].replace(/-/g,"+").replace(/_/g,"/"))}catch(e){u=""}}
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(u)){$("#msg").innerHTML='<span class="miss">That is not the invite link. Copy the whole link from WhatsApp and paste it again.</span>';return}
+  ls.set(LS_URL,u);$("#cfgUrl").value="";pintar();await enviarTodo();$("#msg").innerHTML='<span class="fine">Connected ✓ Your sessions have been sent.</span>'};
+/* sube todo lo que esté solo en este teléfono (p. ej. guardado antes de conectar) */
+async function enviarTodo(){const u=url();if(!u)return;let rem={};
+  try{const r=await fetch(u+"?t="+Date.now());const j=await r.json();if(!(j&&j.ok))return;(j.sesiones||[]).forEach(x=>{if(x&&x.id)rem[x.id]=String(x.actualizada||"")})}catch(e){return}
+  for(const s of ORG.slice()){if(!(s.id in rem)||String(s.actualizada||"")>rem[s.id])await subir(s)}
+  await traer()}
 $("#invite").onclick=async()=>{const l=location.origin+location.pathname+"#u="+btoa(url()).replace(/\+/g,"-").replace(/\//g,"_");
   try{await navigator.clipboard.writeText(l);$("#msg").textContent="Invite link copied. Send it only to your organizer: it gives access to the planner."}
   catch(e){$("#txt").value=l;$("#txt").select();$("#msg").textContent="Copy this link and send it only to your organizer."}};
 async function arranque(){pintar();
   for(const id of ls.get("cuaderno.org.pend",[])){const s=ORG.find(x=>x.id===id);if(s&&await subir(s))ls.set("cuaderno.org.pend",ls.get("cuaderno.org.pend",[]).filter(i=>i!==id))}
-  await traer()}
+  await enviarTodo()}
 arranque();setInterval(traer,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)traer()});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
