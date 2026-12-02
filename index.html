@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sesiones</title>
+<title>Sessions</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sesiones">
+<meta name="apple-mobile-web-app-title" content="Sessions">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#c2410c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -157,7 +157,7 @@ section{display:flex;flex-direction:column;gap:12px}
 .ctools .tog{margin-right:auto;padding-left:0}
 .acciones{display:flex;flex-direction:column;gap:10px;counter-reset:ac;border-top:1px dashed var(--line);padding-top:12px}
 .accion{counter-increment:ac;counter-reset:pl;background:var(--act-soft);border:none;border-left:4px solid var(--act);border-radius:4px 10px 10px 4px;padding:8px 10px 6px}
-.accion::before{content:"Acción " counter(ac);font-family:var(--f-mono);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--act)}
+.accion::before{content:"Action " counter(ac);font-family:var(--f-mono);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--act)}
 .cact{border-left:none;padding:4px 0}
 /* 2026-11-17: cada ACCIÓN en su propia caja, con cabecera azul y aire entre una y otra */
 .acciones{gap:26px;padding-top:16px}
@@ -182,24 +182,24 @@ section{display:flex;flex-direction:column;gap:12px}
 
   <div id="vList">
     <div class="top">
-      <div><div class="eyebrow">Stock · guiones de rodaje</div><h1>Sesiones</h1></div>
-      <button class="primary" id="btnNew">+ Nueva sesión</button>
-      <a class="ghost" href="org.html" style="text-decoration:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:inherit;font-weight:600">Organización</a>
+      <div><div class="eyebrow">Stock · shooting scripts</div><h1>Sessions</h1></div>
+      <button class="primary" id="btnNew">+ New session</button>
+      <a class="ghost" href="org.html" style="text-decoration:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:inherit;font-weight:600">Planning</a>
     </div>
     <div class="row" style="margin:14px 0 4px;justify-content:space-between">
-      <label class="sw"><input type="checkbox" id="showArch"> Ver archivadas</label>
-      <button class="link" id="btnCfg"><span class="dot" id="dot"></span><span id="stSync">Sin conectar</span></button>
+      <label class="sw"><input type="checkbox" id="showArch"> Show archived</label>
+      <button class="link" id="btnCfg"><span class="dot" id="dot"></span><span id="stSync">Not connected</span></button>
     </div>
     <div class="list" id="list"></div>
   </div>
 
   <div id="vCfg" hidden>
     <div class="wrap" style="gap:18px">
-      <button class="link" id="cfgBack" style="align-self:flex-start">‹ Volver</button>
-      <h1>Sincronización</h1>
-      <p style="margin:0;color:var(--muted)">Las sesiones se guardan en tu hoja de Google “Cuaderno de Sesiones”. Pega aquí la dirección de su aplicación web (termina en <code>/exec</code>). Se pone una vez en cada aparato (ordenador y móvil). No se envía a ningún otro sitio.</p>
-      <label class="f">Dirección de la hoja (URL /exec)<input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-      <div class="row"><button class="primary" id="cfgSave">Guardar y sincronizar</button><span class="status" id="cfgSt"></span></div>
+      <button class="link" id="cfgBack" style="align-self:flex-start">‹ Back</button>
+      <h1>Sync</h1>
+      <p style="margin:0;color:var(--muted)">Sessions are saved in your Google Sheet “Cuaderno de Sesiones”. Paste here the address of its web app (ends in <code>/exec</code>). Set it once on each device (computer and phone). It is not sent anywhere else.</p>
+      <label class="f">Sheet address (URL /exec)<input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="row"><button class="primary" id="cfgSave">Save and sync</button><span class="status" id="cfgSt"></span></div>
     </div>
   </div>
 
@@ -211,21 +211,21 @@ section{display:flex;flex-direction:column;gap:12px}
 <script>
 /* Casillas fijas de cada bloque (clave, texto corto). Las claves viejas se conservan en los datos. */
 const BLOQUES = [
-  ["Antes de salir de casa", [
-    ["vestuario","Vestuario preparado"],
-    ["bat","Baterías"],
-    ["tarj","Tarjetas"],
-    ["ajustes","Ajustes cámara"],
-    ["cinta","Cinta negra"],
-    ["tripode","Trípode y filtros"],
-    ["agua","Agua y comida"],
-    ["pago","Pago modelos"]]],
-  ["Al empezar la sesión", [
-    ["revVest","Vestuario revisado"],
-    ["revProps","Props revisados"]]],
-  ["Durante la sesión", []]   // 2026-11-09: sin casillas fijas (fotógrafo); solo los conceptos y sus planos
+  ["Before leaving home", [
+    ["vestuario","Wardrobe ready"],
+    ["bat","Batteries"],
+    ["tarj","Memory cards"],
+    ["ajustes","Camera settings"],
+    ["cinta","Black tape"],
+    ["tripode","Tripod and filters"],
+    ["agua","Water and food"],
+    ["pago","Pay models"]]],
+  ["At session start", [
+    ["revVest","Wardrobe checked"],
+    ["revProps","Props checked"]]],
+  ["During the session", []]   // 2026-11-09: sin casillas fijas (fotógrafo); solo los conceptos y sus planos
 ];
-const PARTE_TXT="Parte Stocksy hecha: 2 de 3 distintos (vestuario, modelos, localización)";
+const PARTE_TXT="Stocksy part done: 2 of 3 different (wardrobe, models, location)";
 const parteOn=s=>!!(s.destino&&s.destino.micros&&s.destino.stocksy);
 
 /* ---------- almacenamiento: copia local + hoja de Google ---------- */
@@ -234,10 +234,10 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 const uid=()=>Math.random().toString(36).slice(2,9);
 /* Organización de sesiones (la rellena la organizadora en org.html, misma hoja). Aquí solo se LEE para saber qué días están listos. */
 let ORGS=ls.get("cuaderno.org",[]);
-function orgFalta(o){const f=[];if(!o.hora)f.push("hora");if(!o.lugar)f.push("lugar");const ms=o.modelos||[];if(!ms.length)f.push("modelos");
-  ms.forEach(m=>{const x=[];if(!m.nombre||m.nombre.trim().split(/\s+/).length<2)x.push("nombre");if(!m.direccion)x.push("dirección");
-    if(!String(m.telefono||"").replace(/\D/g,""))x.push("teléfono");if(!/\S+@\S+\.\S+/.test(m.email||""))x.push("email");if(!/\d/.test(m.nacimiento||""))x.push("nacimiento");
-    if(x.length)f.push((m.apodo||m.nombre||"modelo")+": "+x.join(", "))});return f}
+function orgFalta(o){const f=[];if(!o.hora)f.push("time");if(!o.lugar)f.push("location");const ms=o.modelos||[];if(!ms.length)f.push("models");
+  ms.forEach(m=>{const x=[];if(!m.nombre||m.nombre.trim().split(/\s+/).length<2)x.push("name");if(!m.direccion)x.push("address");
+    if(!String(m.telefono||"").replace(/\D/g,""))x.push("phone");if(!/\S+@\S+\.\S+/.test(m.email||""))x.push("email");if(!/\d/.test(m.nacimiento||""))x.push("birth date");
+    if(x.length)f.push((m.apodo||m.nombre||"model")+": "+x.join(", "))});return f}
 const orgDe=fecha=>fecha?ORGS.filter(o=>!o.archivada&&o.fecha===fecha):[];
 
 /* Pasa una sesión guardada con el formato antiguo al nuevo, sin perder nada. */
@@ -280,7 +280,7 @@ function setSync(state,text){online=state;$("#dot").className="dot "+(state===tr
 
 async function sync(){
   const url=apiUrl();
-  if(!url){setSync(null,"Configurar sincronización");return}
+  if(!url){setSync(null,"Set up sync");return}
   if(syncing){again=true;return} syncing=true; again=false;
   try{
     if(pending.size){
@@ -301,9 +301,9 @@ async function sync(){
       if(!mine||(s.actualizada||"")>(mine.actualizada||"")){store[s.id]=normalize(s);changed=true}
     }
     persist();
-    setSync(true, pending.size?"Cambios pendientes":"Sincronizado "+new Date().toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"}));
+    setSync(true, pending.size?"Changes pending":"Synced "+new Date().toLocaleTimeString("en",{hour:"2-digit",minute:"2-digit"}));
     if(changed)onRemoteChange();
-  }catch(e){ setSync(false,"Sin conexión · guardado en este aparato"); }
+  }catch(e){ setSync(false,"Offline · saved on this device"); }
   finally{ syncing=false; if(again)setTimeout(sync,100); }
 }
 
@@ -312,7 +312,7 @@ let cur=null, saveTimer=null;
 const abiertos=new Set(); // conceptos con las acciones desplegadas (solo vista)
 const abiertosA=new Set(); // acciones con los planos desplegados (solo vista)
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const slug=s=>(s.fecha||"AAAA-MM-DD")+"_"+(s.nombre||"Nombre");
+const slug=s=>(s.fecha||"YYYY-MM-DD")+"_"+(s.nombre||"Name");
 const mins=s=>(s.conceptos||[]).reduce((a,c)=>a+(+c.minutos||0),0);
 function showMsg(t){const m=$("#msg");m.textContent=t;m.hidden=!t}
 function show(v){["#vList","#vCfg","#vDetail"].forEach(id=>$(id).hidden=id!==v);window.scrollTo(0,0)}
@@ -334,7 +334,7 @@ function renderList(){
   const arch=$("#showArch").checked;
   const rows=Object.values(store).filter(s=>s.tipo!=="org"&&!!s.archivada===arch).sort((a,b)=>(a.fecha||"9999").localeCompare(b.fecha||"9999"));
   const el=$("#list");
-  if(!rows.length){el.innerHTML=`<div class="empty card">${arch?"No hay sesiones archivadas.":"Aún no hay sesiones. Pulsa <b>+ Nueva sesión</b>."}</div>`+(arch?"":orgSueltas());return}
+  if(!rows.length){el.innerHTML=`<div class="empty card">${arch?"No archived sessions.":"No sessions yet. Tap <b>+ New session</b>."}</div>`+(arch?"":orgSueltas());return}
   el.innerHTML=rows.map(s=>{
     const props=s.props||[],have=props.filter(p=>p.tengo).length;
     const pr=progreso(s), done=pr.reduce((a,x)=>a+x[0],0), tot=pr.reduce((a,x)=>a+x[1],0);
@@ -342,14 +342,14 @@ function renderList(){
     return `<button class="card sess" data-id="${esc(s.id)}">
       <span class="n">${esc(slug(s))}</span>
       <span class="meta">${d.micros?'<span class="pill">Micros</span>':''}${d.stocksy?'<span class="pill sx">Stocksy</span>':''}
-        <span>${esc(s.lugar||"Sin localización")}</span>
-        <span class="mins">${(s.conceptos||[]).length} conceptos · ${mins(s)} min</span></span>
+        <span>${esc(s.lugar||"No location")}</span>
+        <span class="mins">${(s.conceptos||[]).length} concepts · ${mins(s)} min</span></span>
       <span class="meta">
         <span class="pill ${props.length&&have===props.length?'ok':'no'}">Props ${have}/${props.length}</span>
-        <span class="pill ${tot&&done===tot?'ok':''}">Hecho ${done}/${tot}</span>
-        ${(()=>{const os=orgDe(s.fecha);if(!os.length)return s.fecha&&s.fecha>=hoyISO()?'<span class="pill no">Sin organizar</span>':'';
+        <span class="pill ${tot&&done===tot?'ok':''}">Done ${done}/${tot}</span>
+        ${(()=>{const os=orgDe(s.fecha);if(!os.length)return s.fecha&&s.fecha>=hoyISO()?'<span class="pill no">Not organized</span>':'';
           const f=os.flatMap(orgFalta),guion=(s.conceptos||[]).length>0,conf=os.every(o=>o.confirmada);
-          return f.length?`<span class="pill no" title="${esc(f.join(" · "))}">Organización: falta info</span>`:!conf?'<span class="pill no">Organización: sin confirmar</span>':`<span class="pill ok">Organizada ✓</span>${guion?'<span class="pill ok">LISTA 100 %</span>':''}`})()}</span>
+          return f.length?`<span class="pill no" title="${esc(f.join(" · "))}">Planning: info missing</span>`:!conf?'<span class="pill no">Planning: unconfirmed</span>':`<span class="pill ok">Organized ✓</span>${guion?'<span class="pill ok">READY 100%</span>':''}`})()}</span>
     </button>`}).join("")+(arch?"":orgSueltas());
 }
 
@@ -357,9 +357,9 @@ const hoyISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMont
 /* Días organizados por ella que aún no tienen sesión (guion) en el Cuaderno */
 function orgSueltas(){const con=new Set(Object.values(store).filter(s=>s.tipo!=="org"&&!s.archivada).map(s=>s.fecha));
   return ORGS.filter(o=>!o.archivada&&o.fecha&&o.fecha>=hoyISO()&&!con.has(o.fecha)).sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(o=>{const f=orgFalta(o);
-    return `<a class="card sess" href="org.html" style="text-decoration:none;color:inherit"><span class="n">${esc(o.fecha)} · ${esc(o.lugar||"sin lugar")}</span>
+    return `<a class="card sess" href="org.html" style="text-decoration:none;color:inherit"><span class="n">${esc(o.fecha)} · ${esc(o.lugar||"no location")}</span>
       <span class="meta"><span>${esc((o.modelos||[]).map(m=>m.apodo||m.nombre).join(", "))}</span></span>
-      <span class="meta"><span class="pill ${f.length||!o.confirmada?"no":"ok"}">${f.length?"Organización: falta info":!o.confirmada?"Organización: sin confirmar":"Organizada ✓"}</span><span class="pill no">Sin guion</span></span></a>`}).join("")}
+      <span class="meta"><span class="pill ${f.length||!o.confirmada?"no":"ok"}">${f.length?"Planning: info missing":!o.confirmada?"Planning: unconfirmed":"Organized ✓"}</span><span class="pill no">No script</span></span></a>`}).join("")}
 function onRemoteChange(){
   if(!cur){renderList();return}
   const remote=store[cur.id];
@@ -370,25 +370,25 @@ function openSession(id){cur=normalize(JSON.parse(JSON.stringify(store[id])));re
 function closeSession(){commit();cur=null;renderList();show("#vList")}
 
 const bloqueHead=(i,pr)=>`<h2 class="blk ${pr[i][1]&&pr[i][0]===pr[i][1]?"full":""}"><span class="fnum">${i+1}</span><span class="ftxt">${BLOQUES[i][0]}</span><span class="cnt">${pr[i][0]}/${pr[i][1]}</span></h2>`;
-const fijasHtml=(s,i)=>BLOQUES[i][1].map(([k,t])=>chkHtml(`data-chk="${k}"`,!!(s.checklist||{})[k],esc(t))).join("")+(i===0&&parteOn(s)?chkHtml(`data-chk="stocksyVest"`,!!(s.checklist||{}).stocksyVest,"Vestuario extra Stocksy"):"");
+const fijasHtml=(s,i)=>BLOQUES[i][1].map(([k,t])=>chkHtml(`data-chk="${k}"`,!!(s.checklist||{})[k],esc(t))).join("")+(i===0&&parteOn(s)?chkHtml(`data-chk="stocksyVest"`,!!(s.checklist||{}).stocksyVest,"Extra wardrobe Stocksy"):"");
 const chkHtml=(attr,on,inner)=>`<label class="chk ${on?'done':''}"><input type="checkbox" ${attr} ${on?"checked":""}><span>${inner}</span></label>`;
 
 function accionHtml(a,j){
   const pl=a.planos||[], ph=pl.filter(p=>p.hecho).length, op=abiertosA.has(a.id), tx=(a.acting||"").trim();
   return `<div class="accion ${a.hecho?'done':''}" data-aid="${esc(a.id)}">
-    <div class="arow"><input type="checkbox" data-af="hecho" ${a.hecho?"checked":""} aria-label="Acción hecha">
-      <textarea class="cact" data-af="acting" rows="1" placeholder="Action ${j+1} (what the model does)" aria-label="Acción">${esc(a.acting)}</textarea></div>
-    <div class="pend" data-pend ${a.acting_pendiente&&tx?"":"hidden"}>traducción pendiente</div>
+    <div class="arow"><input type="checkbox" data-af="hecho" ${a.hecho?"checked":""} aria-label="Action done">
+      <textarea class="cact" data-af="acting" rows="1" placeholder="Action ${j+1} (what the model does)" aria-label="Action">${esc(a.acting)}</textarea></div>
+    <div class="pend" data-pend ${a.acting_pendiente&&tx?"":"hidden"}>translation pending</div>
     ${(a.acting_en||a.acting_th)?`<div class="trad">${a.acting_en?`<b>EN</b> ${esc(a.acting_en)}<br>`:""}${a.acting_th?`<b>TH</b> ${esc(a.acting_th)}`:""}</div>`:""}
-    <div class="row atools"><button class="tog" data-act="atog">${op?"▾":"▸"} planos ${ph}/${pl.length}</button>
-      <button class="small" data-act="atr">Traducir</button><button class="small" data-act="ashow">Mostrar</button>
-      <button class="small" data-act="aup" aria-label="Subir acción">↑</button><button class="small" data-act="adown" aria-label="Bajar acción">↓</button><button class="small" data-act="adel">Quitar</button></div>
+    <div class="row atools"><button class="tog" data-act="atog">${op?"▾":"▸"} shots ${ph}/${pl.length}</button>
+      <button class="small" data-act="atr">Translate</button><button class="small" data-act="ashow">Show</button>
+      <button class="small" data-act="aup" aria-label="Move action up">↑</button><button class="small" data-act="adown" aria-label="Move action down">↓</button><button class="small" data-act="adel">Remove</button></div>
     ${op?`<div class="pl">${pl.map(p=>`<div class="plano ${p.hecho?'done':''}" data-plid="${esc(p.id)}">
-      <div class="p1"><input type="checkbox" data-pf="hecho" ${p.hecho?"checked":""} aria-label="Plano hecho">
-      <textarea data-pf="texto" rows="1" placeholder="Plano">${esc(p.texto)}</textarea>
-      <button class="small" data-act="pup" aria-label="Subir">↑</button><button class="small" data-act="pdown" aria-label="Bajar">↓</button><button class="small" data-act="pdel" aria-label="Quitar plano">✕</button></div>
+      <div class="p1"><input type="checkbox" data-pf="hecho" ${p.hecho?"checked":""} aria-label="Shot done">
+      <textarea data-pf="texto" rows="1" placeholder="Shot">${esc(p.texto)}</textarea>
+      <button class="small" data-act="pup" aria-label="Move up">↑</button><button class="small" data-act="pdown" aria-label="Move down">↓</button><button class="small" data-act="pdel" aria-label="Remove shot">✕</button></div>
     </div>`).join("")}
-    <button class="small" data-act="padd" style="margin-top:8px">+ Añadir plano</button></div>`:""}
+    <button class="small" data-act="padd" style="margin-top:8px">+ Add shot</button></div>`:""}
   </div>`;
 }
 function renderDetail(){
@@ -398,51 +398,51 @@ function renderDetail(){
   const modelos=s.modelos||[], conceptos=s.conceptos||[];
   d.innerHTML=`
   <div class="wrap" style="gap:22px">
-    <div class="top"><button class="link" id="back">‹ Sesiones</button><span class="status" id="stDet">Guardado</span></div>
+    <div class="top"><button class="link" id="back">‹ Sessions</button><span class="status" id="stDet">Saved</span></div>
     <div style="display:flex;flex-direction:column;gap:8px">
-      <div class="eyebrow">Sesión</div>
-      <h1 style="overflow-wrap:anywhere">${esc(s.nombre||"Sesión nueva")}</h1>
-      <div class="slug"><span id="slugTxt">${esc(slug(s))}</span><button class="small" id="copy">Copiar</button></div>
+      <div class="eyebrow">Session</div>
+      <h1 style="overflow-wrap:anywhere">${esc(s.nombre||"New session")}</h1>
+      <div class="slug"><span id="slugTxt">${esc(slug(s))}</span><button class="small" id="copy">Copy</button></div>
     </div>
     <section class="card">
-      <div class="sechead"><h2>Datos</h2></div>
+      <div class="sechead"><h2>Details</h2></div>
       <div class="grid2">
-        <label class="f">Nombre (sin fecha)<input type="text" data-k="nombre" value="${esc(s.nombre)}" placeholder="PeopleInCity FamilyVlog"></label>
-        <label class="f">Fecha<input type="date" data-k="fecha" value="${esc(s.fecha)}"></label>
-        <label class="f">Localización<input type="text" data-k="lugar" value="${esc(s.lugar)}"></label>
-        <label class="f">Vestuario<input type="text" data-k="vestuario" value="${esc(s.vestuario)}"></label>
-        ${parteOn(s)?`<label class="f sx">Solo Stocksy (vestuario extra, localización)<input type="text" data-k="stocksy_extra" value="${esc(s.stocksy_extra||"")}" placeholder="Extra outfit; location only for Stocksy"></label>`:""}
+        <label class="f">Name (no date)<input type="text" data-k="nombre" value="${esc(s.nombre)}" placeholder="PeopleInCity FamilyVlog"></label>
+        <label class="f">Date<input type="date" data-k="fecha" value="${esc(s.fecha)}"></label>
+        <label class="f">Location<input type="text" data-k="lugar" value="${esc(s.lugar)}"></label>
+        <label class="f">Wardrobe<input type="text" data-k="vestuario" value="${esc(s.vestuario)}"></label>
+        ${parteOn(s)?`<label class="f sx">Stocksy only (extra wardrobe, location)<input type="text" data-k="stocksy_extra" value="${esc(s.stocksy_extra||"")}" placeholder="Extra outfit; location only for Stocksy"></label>`:""}
       </div>
       <div class="dest"><label class="sw"><input type="checkbox" id="f_micros" ${dest.micros?"checked":""}> Micros</label>
         <label class="sw"><input type="checkbox" id="f_stocksy" ${dest.stocksy?"checked":""}> Stocksy</label></div>
     </section>
     <section class="card">
-      <div class="sechead"><h2>Guion general</h2></div>
-      <textarea data-k="guion" rows="4" placeholder="Guion">${esc(s.guion)}</textarea>
+      <div class="sechead"><h2>Overall script</h2></div>
+      <textarea data-k="guion" rows="4" placeholder="Script">${esc(s.guion)}</textarea>
     </section>
 
     <div class="fase">${bloqueHead(0,pr)}<div class="fbody">
     <section class="card">
-      <div class="sechead"><h2>Modelos</h2></div>
+      <div class="sechead"><h2>Models</h2></div>
       <div>${modelos.map(m=>`
         <div class="chk ${m.confirmado?'done':''}" data-mid="${esc(m.id)}">
-          <input type="checkbox" data-mf="confirmado" ${m.confirmado?"checked":""} aria-label="Confirmado">
-          <input type="text" data-mf="nombre" value="${esc(m.nombre)}" placeholder="Modelo">
-          <span class="cnt" style="flex:none">confirmado</span>
-          <button class="small" data-act="delm" aria-label="Quitar modelo">✕</button>
-        </div>`).join("")||'<div class="empty">Sin modelos.</div>'}</div>
-      <button id="addM">+ Añadir modelo</button>
+          <input type="checkbox" data-mf="confirmado" ${m.confirmado?"checked":""} aria-label="Confirmed">
+          <input type="text" data-mf="nombre" value="${esc(m.nombre)}" placeholder="Model">
+          <span class="cnt" style="flex:none">confirmed</span>
+          <button class="small" data-act="delm" aria-label="Remove model">✕</button>
+        </div>`).join("")||'<div class="empty">No models.</div>'}</div>
+      <button id="addM">+ Add model</button>
     </section>
     <section class="card">
-      <div class="sechead"><h2>Props</h2><span class="pill ${props.length&&have===props.length?'ok':'no'}">Tengo ${have}/${props.length}</span></div>
+      <div class="sechead"><h2>Props</h2><span class="pill ${props.length&&have===props.length?'ok':'no'}">Have ${have}/${props.length}</span></div>
       <div>${props.map(p=>`
         <div class="prop" data-pid="${esc(p.id)}">
-          <input type="checkbox" ${p.tengo?"checked":""} aria-label="Lo tengo">
+          <input type="checkbox" ${p.tengo?"checked":""} aria-label="Have it">
           <input type="text" value="${esc(p.nombre)}" placeholder="Prop">
-          <span class="st" style="color:var(${p.tengo?'--ok':'--accent'})">${p.tengo?"Lo tengo":"Falta"}</span>
-          <button class="small" data-act="delp" aria-label="Quitar prop">✕</button>
-        </div>`).join("")||'<div class="empty">Sin props.</div>'}</div>
-      <button id="addP">+ Añadir prop</button>
+          <span class="st" style="color:var(${p.tengo?'--ok':'--accent'})">${p.tengo?"Have it":"Missing"}</span>
+          <button class="small" data-act="delp" aria-label="Remove prop">✕</button>
+        </div>`).join("")||'<div class="empty">No props.</div>'}</div>
+      <button id="addP">+ Add prop</button>
     </section>
     <section class="card"><div>${fijasHtml(s,0)}</div></section>
 
@@ -453,29 +453,29 @@ function renderDetail(){
     </div></div>
     <div class="fase">${bloqueHead(2,pr)}<div class="fbody">
     <section class="conceptos">
-      <div class="sechead"><h2>Conceptos</h2><span class="mins">Total ${mins(s)} min</span></div>
+      <div class="sechead"><h2>Concepts</h2><span class="mins">Total ${mins(s)} min</span></div>
       <div style="display:flex;flex-direction:column;gap:18px">
       ${conceptos.map((c,i)=>{
         const ac=c.acciones||[], ah=ac.filter(a=>a.hecho).length, open=abiertos.has(c.id);
         const np=ac.reduce((n,a)=>n+(a.planos||[]).length,0), nph=ac.reduce((n,a)=>n+(a.planos||[]).filter(p=>p.hecho).length,0);
         return `
         <div class="concept ${c.hecho?'done':''}" data-cid="${esc(c.id)}">
-          <div class="chead"><span class="cnum">Concepto ${String(i+1).padStart(2,"0")}</span>${c.solo_stocksy?`<span class="pill sx">STOCKSY</span>`:""}<span class="cst">${c.hecho?"hecho":""}</span></div>
-          <div class="crow2"><input type="checkbox" data-ck="hecho" ${c.hecho?"checked":""} aria-label="Hecho">
-            <textarea class="ctit" data-ck="titulo" rows="1" placeholder="Concepto" aria-label="Título del concepto">${esc(c.titulo)}</textarea>
-            <input type="number" data-ck="minutos" value="${esc(c.minutos)}" min="0" inputmode="numeric" aria-label="Minutos"></div>
-          <div class="row ctools">${parteOn(s)?`<label class="sw small"><input type="checkbox" data-ck="solo_stocksy" ${c.solo_stocksy?"checked":""}> Solo Stocksy</label>`:""}
-            <button class="tog" data-act="tog">${open?"▾":"▸"} acciones ${ah}/${ac.length} · planos ${nph}/${np}</button>
-            <button class="small" data-act="show">Mostrar al modelo</button><button class="small" data-act="up">↑</button><button class="small" data-act="down">↓</button><button class="small" data-act="del">Quitar</button></div>
+          <div class="chead"><span class="cnum">Concept ${String(i+1).padStart(2,"0")}</span>${c.solo_stocksy?`<span class="pill sx">STOCKSY</span>`:""}<span class="cst">${c.hecho?"done":""}</span></div>
+          <div class="crow2"><input type="checkbox" data-ck="hecho" ${c.hecho?"checked":""} aria-label="Done">
+            <textarea class="ctit" data-ck="titulo" rows="1" placeholder="Concept" aria-label="Concept title">${esc(c.titulo)}</textarea>
+            <input type="number" data-ck="minutos" value="${esc(c.minutos)}" min="0" inputmode="numeric" aria-label="Minutes"></div>
+          <div class="row ctools">${parteOn(s)?`<label class="sw small"><input type="checkbox" data-ck="solo_stocksy" ${c.solo_stocksy?"checked":""}> Stocksy only</label>`:""}
+            <button class="tog" data-act="tog">${open?"▾":"▸"} actions ${ah}/${ac.length} · shots ${nph}/${np}</button>
+            <button class="small" data-act="show">Show to model</button><button class="small" data-act="up">↑</button><button class="small" data-act="down">↓</button><button class="small" data-act="del">Remove</button></div>
           ${open?`<div class="acciones">
             ${ac.map((a,j)=>accionHtml(a,j)).join("")}
-            <button class="small" data-act="aadd">+ Añadir acción</button></div>`:""}
-        </div>`}).join("")||'<div class="empty">Sin conceptos.</div>'}
+            <button class="small" data-act="aadd">+ Add action</button></div>`:""}
+        </div>`}).join("")||'<div class="empty">No concepts.</div>'}
       </div>
-      <div class="row"><button id="addC">+ Añadir concepto</button><button id="trAll">Traducir pendientes</button></div>
+      <div class="row"><button id="addC">+ Add concept</button><button id="trAll">Translate pending</button></div>
     </section>
     </div></div>
-    <div class="row"><button id="arch">${s.archivada?"Recuperar de archivadas":"Archivar sesión"}</button></div>
+    <div class="row"><button id="arch">${s.archivada?"Restore from archive":"Archive session"}</button></div>
   </div>`;
   bindDetail();
   autoAlto();
@@ -488,7 +488,7 @@ window.addEventListener("resize",autoAlto);
 function bindDetail(){
   const d=$("#vDetail");
   $("#back").onclick=closeSession;
-  $("#copy").onclick=()=>{const t=slug(cur);try{navigator.clipboard.writeText(t).then(()=>{$("#copy").textContent="Copiado"},selectSlug)}catch(e){selectSlug()}};
+  $("#copy").onclick=()=>{const t=slug(cur);try{navigator.clipboard.writeText(t).then(()=>{$("#copy").textContent="Copied"},selectSlug)}catch(e){selectSlug()}};
   d.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("input",()=>{cur[el.dataset.k]=el.value;$("#slugTxt").textContent=slug(cur);touch()}));
   const setDest=()=>{cur.destino={micros:$("#f_micros").checked,stocksy:$("#f_stocksy").checked};cur.stocksy=cur.destino.stocksy;touch(true);renderDetail()};
   $("#f_micros").onchange=setDest; $("#f_stocksy").onchange=setDest;
@@ -585,13 +585,13 @@ function drawModelo(){
   const m=mdl, n=m.slides.length, v=$("#vModelo"), sl=m.slides[m.i]||null;
   const big=sl?(m.lang==="th"?sl.th:sl.en):"";
   v.innerHTML=`<div class="bar2"><div class="lang row"><button data-l="en" class="${m.lang==="en"?"on":""}">EN</button><button data-l="th" class="${m.lang==="th"?"on":""}">TH</button></div>
-    <span class="status">${n?(m.i+1)+" / "+n:""}</span><button data-x="close">Cerrar</button></div>
+    <span class="status">${n?(m.i+1)+" / "+n:""}</span><button data-x="close">Close</button></div>
     <p class="es">${sl?esc(sl.es):""}</p>
-    <div class="big ${big?"":"sin"}">${!n?"Ninguna acción tiene texto.":big?esc(big):"Sin traducción a "+(m.lang==="th"?"tailandés":"inglés")}</div>
-    <div class="small2" id="mdlNote">${sl&&sl.pend?"traducción pendiente":""}</div>
-    <div class="nav"><button data-x="prev" ${m.i<=0?"disabled":""} aria-label="Anterior">‹</button>
-      <button class="spk" data-x="spk" aria-label="Leer en voz alta" ${big?"":"disabled"}>🔊</button>
-      <button data-x="next" ${m.i>=n-1?"disabled":""} aria-label="Siguiente">›</button></div>`;
+    <div class="big ${big?"":"sin"}">${!n?"No action has text.":big?esc(big):"No translation into "+(m.lang==="th"?"Thai":"English")}</div>
+    <div class="small2" id="mdlNote">${sl&&sl.pend?"translation pending":""}</div>
+    <div class="nav"><button data-x="prev" ${m.i<=0?"disabled":""} aria-label="Previous">‹</button>
+      <button class="spk" data-x="spk" aria-label="Read aloud" ${big?"":"disabled"}>🔊</button>
+      <button data-x="next" ${m.i>=n-1?"disabled":""} aria-label="Next">›</button></div>`;
   v.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{mdl.lang=b.dataset.l;ls.set(LS_LANG,mdl.lang);try{speechSynthesis.cancel()}catch(e){}drawModelo()});
   v.querySelector("[data-x=close]").onclick=cerrarModelo;
   v.querySelector("[data-x=prev]").onclick=()=>irModelo(-1);
@@ -601,14 +601,14 @@ function drawModelo(){
 function irModelo(d){const j=mdl.i+d;if(j<0||j>=mdl.slides.length)return;try{speechSynthesis.cancel()}catch(e){}mdl.i=j;drawModelo()}
 function hablar(txt){
   const note=$("#mdlNote"); if(!txt)return;
-  if(!("speechSynthesis" in window)){note.textContent="Este aparato no tiene voz.";return}
+  if(!("speechSynthesis" in window)){note.textContent="This device has no voice.";return}
   const lang=mdl.lang==="th"?"th-TH":"en-US", voz=vozPara(lang);
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(txt); u.lang=lang; if(voz)u.voice=voz;
-    note.textContent=voz?"":"No hay voz de "+(mdl.lang==="th"?"tailandés":"inglés")+" en este aparato.";
+    note.textContent=voz?"":"No "+(mdl.lang==="th"?"Thai":"English")+" voice on this device.";
     speechSynthesis.speak(u);
-  }catch(e){note.textContent="No se pudo leer en voz alta."}
+  }catch(e){note.textContent="Could not read aloud."}
 }
 (function(){
   const v=$("#vModelo"); let x0=null,y0=0;
@@ -624,44 +624,44 @@ let toastT=null;
 function toast(t,ms){const e=$("#toast");e.textContent=t;e.hidden=!t;clearTimeout(toastT);if(t)toastT=setTimeout(()=>e.hidden=true,ms||7000)}
 async function traducirTexto(texto){
   const url=apiUrl();
-  if(!url){const e=new Error("Primero configura la sincronización (botón de arriba en la lista de sesiones): la traducción pasa por tu script de Google.");e.claro=true;throw e}
+  if(!url){const e=new Error("First set up sync (button at the top of the session list): translation goes through your Google script.");e.claro=true;throw e}
   let j;
   try{
     const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({accion:"traducir",texto})});
     j=await r.json();
-  }catch(err){const e=new Error("Sin conexión: no se pudo traducir. Inténtalo con internet.");e.claro=true;throw e}
-  if(!j.ok){const e=new Error("El script no pudo traducir: "+(j.error||"error"));e.claro=true;throw e}
-  if(!j.traduccion){const e=new Error("Falta actualizar el script de Google: el que tienes no sabe traducir todavía. Pega el Code.gs nuevo y crea una nueva versión de la implementación (pasos en el README).");e.claro=true;throw e}
+  }catch(err){const e=new Error("Offline: could not translate. Try again with internet.");e.claro=true;throw e}
+  if(!j.ok){const e=new Error("The script could not translate: "+(j.error||"error"));e.claro=true;throw e}
+  if(!j.traduccion){const e=new Error("The Google script needs updating: yours cannot translate yet. Paste the new Code.gs and create a new deployment version (steps in the README).");e.claro=true;throw e}
   return j.traduccion;
 }
 async function traducirAccion(a,btn,silencio){
   const tx=(a.acting||"").trim();
-  if(!tx){if(!silencio)toast("Escribe primero la acción.");return false}
-  if(btn){btn.disabled=true;btn.textContent="Traduciendo…"}
+  if(!tx){if(!silencio)toast("Write the action first.");return false}
+  if(btn){btn.disabled=true;btn.textContent="Translating…"}
   try{
     const tr=await traducirTexto(tx);
     if((a.acting||"").trim()!==tx)return false; // se editó mientras traducía
     a.acting_en=tr.en||a.acting_en||""; a.acting_th=tr.th||a.acting_th||""; a.acting_pendiente=false;
-    touch(true); renderDetail(); if(!silencio)toast("Traducida a inglés y tailandés.",3000);
+    touch(true); renderDetail(); if(!silencio)toast("Translated to English and Thai.",3000);
     return true;
-  }catch(e){toast(e.claro?e.message:"No se pudo traducir.");if(btn){btn.disabled=false;btn.textContent="Traducir"}return false}
+  }catch(e){toast(e.claro?e.message:"Could not translate.");if(btn){btn.disabled=false;btn.textContent="Translate"}return false}
 }
 async function traducirPendientes(){
   const todas=(cur.conceptos||[]).flatMap(c=>c.acciones||[]).filter(a=>(a.acting||"").trim()&&(a.acting_pendiente||!a.acting_en||!a.acting_th));
-  if(!todas.length){toast("No hay acciones por traducir.",3000);return}
+  if(!todas.length){toast("No actions to translate.",3000);return}
   let n=0;
-  for(const a of todas){toast("Traduciendo "+(n+1)+" de "+todas.length+"…",60000);if(!await traducirAccion(a,null,true))return;n++}
-  toast("Traducidas "+n+" acciones.",3000);
+  for(const a of todas){toast("Translating "+(n+1)+" of "+todas.length+"…",60000);if(!await traducirAccion(a,null,true))return;n++}
+  toast("Translated "+n+" actions.",3000);
 }
 function selectSlug(){const r=document.createRange();r.selectNodeContents($("#slugTxt"));const s=getSelection();s.removeAllRanges();s.addRange(r)}
 
-function touch(now){const st=$("#stDet");if(st)st.textContent="Guardando…";clearTimeout(saveTimer);saveTimer=setTimeout(commit,now?50:700)}
+function touch(now){const st=$("#stDet");if(st)st.textContent="Saving…";clearTimeout(saveTimer);saveTimer=setTimeout(commit,now?50:700)}
 function commit(){
   clearTimeout(saveTimer); if(!cur)return;
   const prev=store[cur.id]; if(prev&&JSON.stringify({...prev,actualizada:0})===JSON.stringify({...cur,actualizada:0}))return;
   cur.actualizada=new Date().toISOString();
   store[cur.id]=JSON.parse(JSON.stringify(cur)); pending.add(cur.id); persist();
-  const st=$("#stDet"); if(st)st.textContent=apiUrl()?"Guardado":"Guardado en este aparato";
+  const st=$("#stDet"); if(st)st.textContent=apiUrl()?"Saved":"Saved on this device";
   sync();
 }
 
@@ -675,10 +675,10 @@ $("#btnCfg").onclick=()=>{$("#cfgUrl").value=apiUrl();$("#cfgSt").textContent=""
 $("#cfgBack").onclick=()=>{renderList();show("#vList")};
 $("#cfgSave").onclick=async()=>{
   const u=$("#cfgUrl").value.trim();
-  if(u&&!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(u)){$("#cfgSt").textContent="Esa dirección no parece la de la hoja (debe acabar en /exec).";return}
+  if(u&&!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(u)){$("#cfgSt").textContent="That address does not look like the sheet's (it must end in /exec).";return}
   ls.set(LS_URL,u); Object.keys(store).forEach(id=>pending.add(id)); persist();
-  $("#cfgSt").textContent="Sincronizando…"; await sync();
-  $("#cfgSt").textContent=online?"Listo: sincronizado.":"No se pudo conectar. Revisa la dirección.";
+  $("#cfgSt").textContent="Syncing…"; await sync();
+  $("#cfgSt").textContent=online?"Done: synced.":"Could not connect. Check the address.";
 };
 
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync();else commit()});
