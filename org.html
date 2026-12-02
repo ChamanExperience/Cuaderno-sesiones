@@ -74,7 +74,7 @@ pre{white-space:pre-wrap;word-break:break-word;font:13px/1.35 ui-monospace,Menlo
 /* Session Planner (organización de sesiones). Guarda en la MISMA hoja que el Cuaderno de Sesiones (misma URL /exec, misma clave de
    localStorage "cuaderno.url"), como registros con tipo:"org" e id "org_…". El Cuaderno los oculta de su lista. Nunca borra nada:
    cada pegado se conserva entero en `pegados`. */
-const V="16";
+const V="17";
 const LS_URL="cuaderno.url", LS_ORG="cuaderno.org";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -88,7 +88,8 @@ let ORG=ls.get(LS_ORG,[]);
 (function(){const m=/[#&]u=([A-Za-z0-9_\-=]+)/.exec(location.hash);if(!m)return;
   try{const u=atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));if(/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(u))ls.set(LS_URL,u)}catch(e){}
   try{history.replaceState(null,"",location.pathname)}catch(e){}})();
-const url=()=>ls.get(LS_URL,"");
+/* conexión incluida en la app (decisión del fotógrafo, 2026-12-02): no hace falta enlace de invitación */
+const K0="jVGel9yZm12Ys5kWPFTbOJWbUtEco5WTtFEM35GN4UUNzdDepBnTmJTZXlGdGF0YaJzZ0EXLLN2RsdESxQ1dWlXemh0SOdzR6J2Y5Z2SB9ycvM3byNWYt9SbvNmLlx2Zv92ZuQHcpJ3Yz9yL6MHc0RHa";const url=()=>{const g=ls.get(LS_URL,"");if(g)return g;try{return atob(K0.split("").reverse().join(""))}catch(e){return""}};
 
 /* ---------- lectura del texto pegado ---------- */
 const MES={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12,ene:1,abr:4,ago:8,dic:12};
