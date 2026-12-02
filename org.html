@@ -74,6 +74,7 @@ pre{white-space:pre-wrap;word-break:break-word;font:13px/1.35 ui-monospace,Menlo
 /* Session Planner (organización de sesiones). Guarda en la MISMA hoja que el Cuaderno de Sesiones (misma URL /exec, misma clave de
    localStorage "cuaderno.url"), como registros con tipo:"org" e id "org_…". El Cuaderno los oculta de su lista. Nunca borra nada:
    cada pegado se conserva entero en `pegados`. */
+const V="16";
 const LS_URL="cuaderno.url", LS_ORG="cuaderno.org";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -224,7 +225,7 @@ $("#cfgSave").onclick=async()=>{let u=$("#cfgUrl").value.trim();const mm=/[#&]u=
 function estadoSync(tipo,txt){const e=$("#sync");if(!e)return;e.textContent=txt;e.style.background=tipo==="ok"?"var(--okbg)":tipo==="mal"?"var(--warnbg)":"var(--chip)";e.style.color=tipo==="ok"?"var(--ok)":tipo==="mal"?"var(--warn)":"var(--muted)"}
 let ENVIANDO=false;
 async function enviarTodo(){const u=url();
-  if(!u){estadoSync("mal","⚠ NOT CONNECTED — Chaman cannot see your sessions. Paste the invite link in the box below. (v15)");return}
+  if(!u){estadoSync("mal","⚠ NOT CONNECTED — Chaman cannot see your sessions. Paste the invite link in the box below. (v"+V+")");return}
   if(ENVIANDO)return;ENVIANDO=true;
   try{let rem={};
     const leer=async()=>{const r=await fetch(u+"?t="+Date.now());const j=await r.json();if(!(j&&j.ok))throw new Error("server said no");rem={};(j.sesiones||[]).forEach(x=>{if(x&&x.id)rem[x.id]=String(x.actualizada||"")})};
@@ -232,14 +233,18 @@ async function enviarTodo(){const u=url();
     for(const s of ORG.slice()){if(!(s.id in rem)||String(s.actualizada||"")>rem[s.id])await subir(s)}
     await traer();await leer();
     const mias=ORG.filter(s=>s.id in rem&&rem[s.id]>=String(s.actualizada||"")).length,h=new Date();
-    estadoSync(mias===ORG.length?"ok":"mal",(mias===ORG.length?"Connected ✓ ":"⚠ Connected, but only ")+mias+" of "+ORG.length+" sessions sent to Chaman · "+String(h.getHours()).padStart(2,"0")+":"+String(h.getMinutes()).padStart(2,"0")+" (v15)")
-  }catch(e){estadoSync("mal","⚠ Connection error: "+(e&&e.message||e)+" — sessions are NOT sent yet. Tap here to retry. (v15)")}
+    estadoSync(mias===ORG.length?"ok":"mal",(mias===ORG.length?"Connected ✓ ":"⚠ Connected, but only ")+mias+" of "+ORG.length+" sessions sent to Chaman · "+String(h.getHours()).padStart(2,"0")+":"+String(h.getMinutes()).padStart(2,"0")+" (v"+V+")")
+  }catch(e){estadoSync("mal","⚠ Connection error: "+(e&&e.message||e)+" — sessions are NOT sent yet. Tap here to retry. (v"+V+")")}
   ENVIANDO=false}
 async function arranque(){pintar();
   for(const id of ls.get("cuaderno.org.pend",[])){const s=ORG.find(x=>x.id===id);if(s&&await subir(s))ls.set("cuaderno.org.pend",ls.get("cuaderno.org.pend",[]).filter(i=>i!==id))}
   await enviarTodo()}
 arranque();setInterval(enviarTodo,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)enviarTodo()});$("#sync").onclick=enviarTodo;
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* versión nueva publicada -> la página se recarga sola (si no hay nada a medio escribir) */
+async function versionNueva(){try{const r=await fetch("org.html?v="+Date.now(),{cache:"no-store"});const m=/const V="(\d+)"/.exec(await r.text());
+  if(m&&m[1]!==V&&!$("#txt").value.trim())location.reload()}catch(e){}}
+setInterval(versionNueva,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)versionNueva()});
 </script>
 </body>
 </html>
