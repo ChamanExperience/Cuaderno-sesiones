@@ -31,6 +31,7 @@ button.p{background:var(--acc);color:var(--accfg);font-weight:700}
 .cal div{border-radius:8px;padding:6px 0;background:var(--chip);min-width:0}
 .cal .h{background:none;color:var(--muted);font-size:11px;padding:0}
 .cal .g{background:var(--okbg);color:var(--ok);font-weight:700}.cal .a{background:var(--warnbg);color:var(--warn);font-weight:700}
+.cal [data-dia]{cursor:pointer}.cal .s{outline:3px solid var(--fg);outline-offset:-1px}
 .cal .t{outline:2px solid var(--acc)}.cal .o{opacity:.45}
 #msg{font-size:14px;min-height:20px}
 details summary{cursor:pointer;color:var(--muted);font-size:14px}
@@ -64,9 +65,10 @@ pre{white-space:pre-wrap;word-break:break-word;font:13px/1.35 ui-monospace,Menlo
   </div>
 
   <div class="card"><b>Next 5 weeks</b><div class="cal" id="cal"></div>
+    <div class="row" id="filtro"></div>
     <div class="row sub"><span class="pill ok">100% ready</span><span class="pill warn">missing info / not confirmed</span></div></div>
 
-  <h2>Upcoming</h2><div id="up" style="display:flex;flex-direction:column;gap:12px"></div>
+  <h2 id="upT">Upcoming</h2><div id="up" style="display:flex;flex-direction:column;gap:12px"></div>
   <details id="pastBox" hidden><summary>Past sessions</summary><div id="past" style="display:flex;flex-direction:column;gap:12px;margin-top:10px"></div></details>
 </main>
 <script>
@@ -74,7 +76,7 @@ pre{white-space:pre-wrap;word-break:break-word;font:13px/1.35 ui-monospace,Menlo
 /* Session Planner (organización de sesiones). Guarda en la MISMA hoja que el Cuaderno de Sesiones (misma URL /exec, misma clave de
    localStorage "cuaderno.url"), como registros con tipo:"org" e id "org_…". El Cuaderno los oculta de su lista. Nunca borra nada:
    cada pegado se conserva entero en `pegados`. */
-const V="17";
+const V="19";
 const LS_URL="cuaderno.url", LS_ORG="cuaderno.org";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -83,6 +85,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const HOY=iso(new Date());
 let ORG=ls.get(LS_ORG,[]);
+let SEL=[];   // días elegidos en el calendario (vacío = todas)
 
 /* ---------- enlace de invitación: #u=<base64 de la URL /exec> (el # no viaja al servidor) ---------- */
 (function(){const m=/[#&]u=([A-Za-z0-9_\-=]+)/.exec(location.hash);if(!m)return;
@@ -108,23 +111,53 @@ function tel(s){let t=String(s||"").replace(/[^\d+]/g,"");if(!t)return"";
   if(/^0\d{8,9}$/.test(t))t="+66"+t.slice(1);
   if(/^66\d{8,9}$/.test(t))t="+"+t;
   return t}
-const limpia=l=>l.replace(/[⁠﻿￼​-‍]/g,"").replace(/^[\s•·\-*–—]+/,"").trim();
+const limpia=l=>l.replace(/[⁠﻿￼​-‍]/g,"").replace(/^[\s•·○◦●▪■‣⁃\-*–—]+/,"").trim();
 const CAB=[["fecha",/^(date|day)\b/i],["hora",/^time\b/i],["budget",/^(budget|rate|fee|pay)\b/i],["lugar",/^(location|place|venue)\b/i],["concepto",/^concept\b/i],["dress",/^(dress\s*code|outfits?|wardrobe)\b/i],["lista",/^models?\b/i]];
 const CAM=[["nombre",/^(full\s*name|name)\b/i],["direccion",/^(full\s*)?address\b/i],["telefono",/^(phone|tel|mobile|whats\s*app)\b/i],["email",/^e-?mail\b/i],["nacimiento",/^(birth\s*day|birth\s*date|date\s*of\s*birth|dob|born)\b/i]];
+const DATOS=["nombre","direccion","telefono","email","nacimiento"];
+const conDatos=m=>DATOS.some(k=>m[k]);
+const norm=x=>String(x||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const eq=(a,b)=>!!norm(a)&&norm(a)===norm(b);
+const toca=(a,b)=>{a=norm(a);b=norm(b);return !!a&&!!b&&((" "+a+" ").includes(" "+b+" ")||(" "+b+" ").includes(" "+a+" "))};
+const GENERICO=/\b(his|her|their|friend|bf|gf|boyfriend|girlfriend|partner|husband|wife|tbc|tba)\b/i;
+/* Lee UN mensaje pegado. Entiende: título "3. Gym and spa - 2 models:", cabecera (Date, Time…), "Model: A and B (apodo)",
+   bloques "Bell:" / "Mom - Ann" / sin nombre, campos con el valor en la línea siguiente y direcciones en varias líneas. */
 function leer(texto){
-  const r={cab:{},modelos:[],lista:null}; let cur=null;
+  const r={cab:{},modelos:[],lista:null,titulo:""}; let cur=null,campo=null,vacio=false; const bloques=[];
+  const abre=a=>{cur={apodo:a||""};bloques.push(cur);campo=null};
   String(texto||"").split(/\r?\n/).forEach(raw=>{
-    const l=limpia(raw); if(!l)return;
+    const l=limpia(raw); if(!l){campo=null;return}
+    if(!campo&&/^\d{1,2}\s*[.)]\s*\D/.test(l)){ if(!r.titulo)r.titulo=l.replace(/^\d{1,2}\s*[.)]\s*/,"").replace(/[:\s]+$/,""); cur=null; return }
     const i=l.indexOf(":"); const k=i>=0?l.slice(0,i).trim():l, v=i>=0?l.slice(i+1).trim():"";
-    const c=CAM.find(x=>x[1].test(k));
-    if(c&&i>=0){ if(!cur){cur={apodo:""};r.modelos.push(cur)} if(v)cur[c[0]]=v; return }
-    const h=CAB.find(x=>x[1].test(k));
-    if(h&&i>=0&&v){ if(h[0]==="lista")r.lista=v.split(/,|&|\band\b|\//i).map(x=>x.trim()).filter(Boolean); else r.cab[h[0]]=v; cur=null; return }
-    if(i>=0&&!v&&k.length<=40&&!/\s{2,}/.test(k)){ cur={apodo:k.replace(/^model\s*/i,"").trim()||k}; r.modelos.push(cur); return }   // "Tyfoon:" abre el bloque de un modelo
-    if(i<0&&l.length<=30&&/^[\p{L}\p{M}'’. -]+$/u.test(l)&&!cur){ cur={apodo:l}; r.modelos.push(cur); return }                        // apodo suelto en una línea
+    const c=i>=0&&CAM.find(x=>x[1].test(k));
+    if(c){ if(!cur||cur[c[0]])abre(""); if(v)cur[c[0]]=v; campo=(!v||c[0]==="direccion")?c[0]:null; vacio=!v; return }
+    const h=i>=0&&CAB.find(x=>x[1].test(k));
+    if(h){ if(h[0]==="lista"){if(v)r.lista=v.split(/,|&|\band\b|\//i).map(x=>x.trim()).filter(Boolean)} else if(v)r.cab[h[0]]=v; cur=null;campo=null; return }
+    if(campo&&cur&&!(i>=0&&!v)){ cur[campo]=vacio?l:(String(cur[campo]).replace(/[,\s]+$/,"")+", "+l); if(campo!=="direccion")campo=null; vacio=false; return }   // valor en la línea siguiente / dirección en varias líneas
+    if(i>=0&&!v&&k.length<=40){ abre(k.replace(/^model\s*/i,"").trim()||k); return }          // "Tyfoon:" abre el bloque de un modelo
+    if(i<0&&l.length<=40&&/^[\p{L}\p{M}'’.() -]+$/u.test(l)){ abre(l); return }               // "Mom - Ann" / apodo suelto en una línea
+    campo=null;
   });
-  r.modelos=r.modelos.filter(m=>m.apodo||m.nombre||m.telefono||m.email||m.direccion||m.nacimiento);
+  const bl=bloques.filter(conDatos);
+  const ents=(r.lista||[]).map(e=>{const m=/^(.*?)\s*\(([^)]+)\)\s*$/.exec(e);return{corto:m?m[2].trim():e,alias:m?[e,m[1].trim(),m[2].trim()]:[e],usado:false}});
+  bl.forEach(b=>{b.alias=b.apodo?[b.apodo]:[]; if(!b.apodo)return; const e=ents.find(e=>!e.usado&&e.alias.some(a=>toca(a,b.apodo))); if(e){e.usado=true;b.alias.push(...e.alias);b.ent=1}});
+  bl.filter(b=>!b.ent).forEach(b=>{const e=ents.find(e=>!e.usado&&(!b.apodo||GENERICO.test(e.corto))); if(e){e.usado=true;b.alias.push(...e.alias); if(!b.apodo)b.apodo=e.corto}});
+  r.modelos=bl.concat(ents.filter(e=>!e.usado).map(e=>({apodo:e.corto,alias:e.alias})));
+  r.modelos.forEach(m=>delete m.ent);
   return r}
+/* Une lo leído de un mensaje con lo acumulado. Si el mensaje trae la línea "Model:", los huecos sin datos que ya no nombra desaparecen. */
+function mezclar(acc,p){const tocados=new Set();
+  p.modelos.forEach(m=>{const al=(m.alias||[]).concat(m.apodo?[m.apodo]:[]);
+    let d=acc.find(x=>(m.nombre&&x.nombre&&eq(x.nombre,m.nombre))||al.some(a=>(x.alias||[]).concat([x.apodo]).some(b=>eq(a,b))));
+    if(!d){d={apodo:m.apodo||"",alias:[]};acc.push(d)}
+    if(m.apodo&&(conDatos(m)||!d.apodo))d.apodo=m.apodo;
+    DATOS.forEach(k=>{if(m[k])d[k]=m[k]}); d.alias=[...new Set(d.alias.concat(al))]; tocados.add(d)});
+  return p.lista?acc.filter(x=>tocados.has(x)||conDatos(x)):acc}
+/* Los modelos de una sesión salen SIEMPRE de releer todos sus mensajes pegados, en orden (así un pegado mejor corrige al anterior). */
+function reconstruir(s){let acc=[];(s.pegados||[]).forEach(pg=>{acc=mezclar(acc,leer(pg.texto))});
+  const viejos=(s.modelos||[]).slice();
+  return acc.filter(m=>m.apodo||m.nombre).map(m=>{const i=viejos.findIndex(x=>(m.nombre&&eq(x.nombre,m.nombre))||(m.alias||[]).some(a=>eq(a,x.apodo)));const v=i>=0?viejos.splice(i,1)[0]:null;
+    const o=Object.assign({},v||{},{id:v?v.id:uid(),apodo:m.apodo||""});DATOS.forEach(k=>{if(m[k])o[k]=m[k]});return o})}
 
 /* ---------- estado de una sesión ---------- */
 function faltaModelo(m){const f=[];
@@ -154,11 +187,9 @@ function aplicar(texto,destino){
   if(f)s.fecha=f;
   ["hora","budget","lugar","concepto","dress"].forEach(k=>{if(p.cab[k])s[k]=p.cab[k]});
   if(s.lugar){const m=/(https?:\/\/\S+)/.exec(s.lugar);if(m){s.mapa=m[1];s.lugar=s.lugar.replace(m[1],"").replace(/[\s\-–—:]+$/,"").trim()||s.lugar}}
-  const pon=m=>{let d=(s.modelos||[]).find(x=>(m.apodo&&igual(x.apodo,m.apodo))||(m.nombre&&igual(x.nombre,m.nombre)));
-    if(!d){d={id:uid(),apodo:m.apodo||""};s.modelos.push(d)} ["apodo","nombre","direccion","telefono","email","nacimiento"].forEach(k=>{if(m[k])d[k]=m[k]})};
-  (p.lista||[]).forEach(a=>pon({apodo:a})); p.modelos.forEach(pon);
-  s.modelos=s.modelos.filter(m=>m.apodo||m.nombre);
+  if(p.titulo)s.titulo=p.titulo;
   s.pegados=(s.pegados||[]).concat([{t:new Date().toISOString(),texto:String(texto)}]);
+  s.modelos=reconstruir(s);
   s.nombre="ORG "+s.fecha+(s.lugar?" · "+s.lugar:""); s.actualizada=new Date().toISOString();
   return{s,nuevos:p.modelos.length,cab:Object.keys(p.cab).length}}
 
@@ -178,6 +209,7 @@ const lista=s=>!estado(s).length&&!!s.confirmada;
 function tarjeta(s){const f=estado(s),ok=lista(s);
   let h='<div class="card"><div class="row" style="justify-content:space-between"><span class="date">'+esc(bonita(s.fecha))+(s.hora?' · '+esc(s.hora):'')+'</span><span class="pill '+(ok?'ok">100% READY ✓':(f.length?'warn">MISSING INFO':'warn">NOT CONFIRMED'))+'</span></div>';
   h+='<div class="sub">'+esc(s.lugar||"No location yet")+(s.mapa?' · <a href="'+esc(s.mapa)+'" target="_blank" rel="noopener">map</a>':'')+'</div>';
+  if(s.titulo)h+='<div><b>'+esc(s.titulo)+'</b></div>';
   if(s.concepto)h+='<div class="sub">'+esc(s.concepto)+'</div>';
   if(s.dress||s.budget)h+='<div class="sub">'+[s.dress&&"Dress: "+esc(s.dress),s.budget&&"Budget: "+esc(s.budget)].filter(Boolean).join(" · ")+'</div>';
   ["date","time","location","models"].forEach(k=>{if(f.includes(k))h+='<div class="miss">Missing: '+k+'</div>'});
@@ -194,8 +226,14 @@ function pintar(){
   $("#setup").hidden=!!url(); $("#invite").hidden=!url();
   const vivas=ORG.filter(x=>!x.archivada).sort((a,b)=>(a.fecha||"9")<(b.fecha||"9")?-1:1);
   const up=vivas.filter(x=>!x.fecha||x.fecha>=HOY), past=vivas.filter(x=>x.fecha&&x.fecha<HOY).reverse();
-  $("#up").innerHTML=up.map(tarjeta).join("")||'<div class="sub">No sessions yet. Paste the first WhatsApp message above.</div>';
-  $("#past").innerHTML=past.map(tarjeta).join(""); $("#pastBox").hidden=!past.length;
+  SEL=SEL.filter(d=>vivas.some(x=>x.fecha===d));
+  if(SEL.length){const el=vivas.filter(x=>SEL.includes(x.fecha));
+    $("#upT").textContent="Selected days"; $("#up").innerHTML=el.map(tarjeta).join(""); $("#pastBox").hidden=true;
+    $("#filtro").innerHTML='<button id="todas">Show all sessions</button><span class="sub">Showing: '+esc(SEL.slice().sort().map(bonita).join(", "))+'</span>'}
+  else{$("#upT").textContent="Upcoming";
+    $("#up").innerHTML=up.map(tarjeta).join("")||'<div class="sub">No sessions yet. Paste the first WhatsApp message above.</div>';
+    $("#past").innerHTML=past.map(tarjeta).join(""); $("#pastBox").hidden=!past.length;
+    $("#filtro").innerHTML='<span class="sub">Tap a coloured day to see only that session. Tap more days to add them.</span>'}
   const sel=$("#target"),v=sel.value;
   sel.innerHTML='<option value="auto">Session: find it by the Date in the text</option>'+up.map(s=>'<option value="'+esc(s.id)+'">Add to: '+esc(bonita(s.fecha))+(s.hora?' · '+esc(s.hora):'')+'</option>').join("");
   if([...sel.options].some(o=>o.value===v))sel.value=v;
@@ -204,9 +242,12 @@ function pintar(){
   const por={};vivas.forEach(s=>{if(s.fecha){const ok=lista(s);por[s.fecha]=por[s.fecha]===false?false:ok}});
   let c=["M","T","W","T","F","S","S"].map(x=>'<div class="h">'+x+'</div>').join("");
   for(let i=0;i<35;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);const k=iso(d);
-    c+='<div class="'+(k in por?(por[k]?"g":"a"):"")+(k===HOY?" t":"")+(k<HOY?" o":"")+'">'+d.getDate()+(d.getDate()===1||i===0?'<br><span style="font-size:10px">'+MESN[d.getMonth()]+'</span>':'')+'</div>'}
+    c+='<div'+(k in por?' data-dia="'+k+'"':'')+' class="'+(k in por?(por[k]?"g":"a"):"")+(SEL.includes(k)?" s":"")+(k===HOY?" t":"")+(k<HOY?" o":"")+'">'+d.getDate()+(d.getDate()===1||i===0?'<br><span style="font-size:10px">'+MESN[d.getMonth()]+'</span>':'')+'</div>'}
   $("#cal").innerHTML=c}
 
+document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
+  if(t.closest("#todas")){SEL=[];pintar();return}
+  const d=t.closest("#cal [data-dia]");if(!d)return;const k=d.dataset.dia;SEL=SEL.includes(k)?SEL.filter(x=>x!==k):SEL.concat([k]);pintar()});
 document.addEventListener("change",async e=>{const id=e.target&&e.target.dataset&&e.target.dataset.conf;if(!id)return;
   const s=ORG.find(x=>x.id===id);if(!s)return;s.confirmada=e.target.checked;s.actualizada=new Date().toISOString();ls.set(LS_ORG,ORG);pintar();
   if(!(await subir(s)))ls.set("cuaderno.org.pend",[...new Set(ls.get("cuaderno.org.pend",[]).concat([s.id]))]);enviarTodo()});
