@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.35 -apple-system,
  padding:env(safe-area-inset-top) max(14px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 h1{font-size:22px;margin:14px 0 10px}
 h2{font-size:15px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
-button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 14px}
+button,a.b{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 14px;text-decoration:none}
 button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 button.s{padding:7px 10px;font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -24,13 +24,14 @@ button.s{padding:7px 10px;font-size:14px}
 .bad{color:var(--bad)}
 label{display:block;margin:10px 0 0;font-size:14px;font-weight:600}
 label small{display:block;font-weight:400;color:var(--mut);font-size:14px}
-input,select{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--fg);margin-top:4px}
+input,select{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--fg);margin-top:4px;min-width:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two>*{min-width:0}
 .sig{margin-top:6px;border:1px dashed var(--mut);border-radius:10px;background:#fff;height:90px;display:flex;align-items:center;justify-content:center;color:var(--mut)}
 .sig img{max-height:86px;max-width:100%}
-.foto{margin-top:6px;width:120px;height:120px;border-radius:10px;background:#ddd center/cover;border:1px solid var(--line)}
-.legal{font-size:13px;white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:6px}
-.sum{background:#eef5f1;border:1px solid #cfe2d9;border-radius:10px;padding:10px;margin-top:8px}
+.foto{margin-top:6px;width:120px;height:120px;border-radius:10px;background:#ddd center/cover;border:1px solid var(--line);flex:none}
+.legal{font-size:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:6px}
+.legal p{margin:0 0 10px}
 #pad{position:fixed;inset:0;background:#fff;z-index:9;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px calc(12px + env(safe-area-inset-bottom))}
 #pad canvas{flex:1;width:100%;border:1px dashed #888;border-radius:10px;touch-action:none;margin:8px 0}
 #pad .t{font-size:18px;font-weight:600;margin-top:10px}
@@ -47,134 +48,228 @@ input,select{font:inherit;width:100%;padding:10px;border:1px solid var(--line);b
 </div>
 <script>
 'use strict';
-/* Releases — app de model releases. Todo se guarda SOLO en este aparato (IndexedDB). El PDF se genera aquí mismo, sin servidor. */
-const LEGAL=[
-"For Consideration herein acknowledged as received, and by signing this release I hereby give the Photographer / Filmmaker and Assigns my permission to license the Content and to use the Content in any Media for any purpose (except pornographic or defamatory) which may include, among others, advertising, promotion, marketing and packaging for any product or service. I agree that the Content may be combined with other images, text, graphics, film, audio, audio-visual works; and may be cropped, altered or modified. I acknowledge and agree that I have consented to publication of my ethnicity(ies) as indicated below, but understand that other ethnicities may be associated with me by the Photographer / Filmmaker and / or Assigns for descriptive purposes.",
-"I agree that I have no rights to the Content, and all rights to the Content belong to the Photographer / Filmmaker and Assigns. I acknowledge and agree that I have no further right to additional consideration or accounting, and that I will make no further claim for any reason to Photographer / Filmmaker and / or Assigns. I acknowledge and agree that this release is binding upon my heirs and assigns. I agree that this release is irrevocable, worldwide and perpetual, and will be governed by the laws (excluding the law of conflicts) of the country/state from the following list that is nearest to the address of the Model (or Parent*) given opposite: New York, Alberta, England, Australia and New Zealand.",
-"It is agreed that my personal information will not be made publicly available but may only be used directly in relation to the licensing of the Content where necessary (e.g. to defend claims, protect rights or notify trade unions) and may be retained as long as necessary to fulfill this purpose, including by being shared with sub-licensees / assignees of the Photographer / Filmmaker and transferred to countries with differing data protection and privacy laws where it may be stored, accessed and used. I represent and warrant that I am at least 18 years of age and have the full legal capacity to execute this release.",
-"Definitions: \u201cASSIGNS\u201d means a person or any company to whom Photographer/Filmmaker has assigned or licensed rights under this release as well as the licensees of any such person or company. \u201cCONSIDERATION\u201d means $1 or something else of value I have received in exchange for the rights granted by me in this release. \u201cCONTENT\u201d means all photographs, film, audio, or other recording, still or moving, taken of me as part of the Shoot. \u201cMEDIA\u201d means all media including digital, electronic, print, television, film, radio and other media now known or to be invented. \u201cMODEL\u201d means me and includes my appearance, likeness and voice. \u201cPARENT\u201d means the parent and/or legal guardian of the Model. Parent and Model are referred to together as \u201cI\u201d and \u201cme\u201d in this release, as the context dictates. \u201cPHOTOGRAPHER / FILMMAKER\u201d means photographer, illustrator, filmmaker or cinematographer, or any other person or entity photographing or recording me. \u201cSHOOT\u201d means the photographic, film or recording session described in this form."];
+/* Releases — model y property releases (Enhanced, sin testigo), mismo texto que los de Easy Release del fotógrafo.
+   Los DATOS de texto de cada release van a la hoja del Cuaderno (registros tipo "rel"), para poder rellenarlos desde fuera.
+   La FOTO y las FIRMAS se quedan solo en este aparato (IndexedDB). El PDF/JPG se genera aquí mismo, sin servidor y siempre en inglés. */
+const PRIV="I understand the name and contact information I provide will not be made publicly available, unless otherwise agreed, but may be used where necessary (e.g., to defend claims in court). I agree that the Content may be made publicly available worldwide and may be transferred to countries with different data protection / privacy laws where it may be stored, accessed, and used, under the privacy policies of the Creator and Assigns.";
+const CTRL="The Creator and their immediate Assigns are data controllers and I acknowledge that their contact information was provided to me and I know how to contact them for data privacy queries.";
+const ES_PRIV="Entiendo que el nombre y los datos de contacto que facilito no se harán públicos, salvo acuerdo en contrario, pero podrán usarse cuando sea necesario (por ejemplo, para defender reclamaciones ante un tribunal). Acepto que el Contenido pueda hacerse público en todo el mundo y pueda transferirse a países con leyes de protección de datos o privacidad diferentes, donde podrá almacenarse, consultarse y usarse conforme a las políticas de privacidad del Creador y sus Cesionarios.";
+const ES_CTRL="El Creador y sus Cesionarios inmediatos son responsables del tratamiento de datos; reconozco que se me han facilitado sus datos de contacto y que sé cómo contactar con ellos para consultas sobre privacidad.";
+const TH_PRIV="ข้าพเจ้าเข้าใจว่าชื่อและข้อมูลติดต่อที่ข้าพเจ้าให้ไว้จะไม่ถูกเปิดเผยต่อสาธารณะ เว้นแต่จะตกลงกันเป็นอย่างอื่น แต่อาจถูกใช้เมื่อจำเป็น (เช่น เพื่อต่อสู้ข้อเรียกร้องในศาล) ข้าพเจ้าตกลงว่าเนื้อหาอาจถูกเผยแพร่ต่อสาธารณะทั่วโลก และอาจถูกโอนไปยังประเทศที่มีกฎหมายคุ้มครองข้อมูล/ความเป็นส่วนตัวแตกต่างกัน ซึ่งอาจถูกจัดเก็บ เข้าถึง และใช้งาน ภายใต้นโยบายความเป็นส่วนตัวของผู้สร้างสรรค์และผู้รับโอนสิทธิ์";
+const TH_CTRL="ผู้สร้างสรรค์และผู้รับโอนสิทธิ์โดยตรงเป็นผู้ควบคุมข้อมูล และข้าพเจ้ารับทราบว่าได้รับข้อมูลติดต่อของพวกเขาแล้ว และทราบวิธีติดต่อเพื่อสอบถามเรื่องความเป็นส่วนตัวของข้อมูล";
+const ES_USO="doy al Creador y a sus Cesionarios mi permiso para licenciar y usar el Contenido en cualquier Medio y para cualquier fin (excepto fines pornográficos o difamatorios), incluidos el marketing o la promoción de cualquier producto o servicio en todo el mundo, en cualquier industria o sector. Acepto además que el Contenido pueda ser: combinado con otras imágenes, texto, gráficos, película, audio u obras audiovisuales; recortado, alterado o modificado; usado para desarrollar y mejorar modelos de aprendizaje automático, IA y otras tecnologías.";
+const TH_USO="ข้าพเจ้าอนุญาตให้ผู้สร้างสรรค์และผู้รับโอนสิทธิ์ นำเนื้อหาไปอนุญาตให้ใช้สิทธิ์และใช้ในสื่อทุกประเภท เพื่อวัตถุประสงค์ใดก็ได้ (ยกเว้นเพื่อสื่อลามกหรือการหมิ่นประมาท) รวมถึงการตลาดหรือการส่งเสริมการขายสินค้าหรือบริการใด ๆ ทั่วโลก ในทุกอุตสาหกรรม/ภาคส่วน ข้าพเจ้ายังตกลงว่าเนื้อหาอาจถูก: นำไปรวมกับภาพ ข้อความ กราฟิก ภาพยนตร์ เสียง หรืองานโสตทัศน์อื่น ๆ; ตัด ดัดแปลง หรือแก้ไข; ใช้เพื่อพัฒนาและปรับปรุงโมเดลการเรียนรู้ของเครื่อง ปัญญาประดิษฐ์ (AI) และเทคโนโลยีอื่น ๆ";
+const ES_LEY="cuando sea compatible con la ley aplicable, y que se rige por las leyes (excluidas las normas de conflicto de leyes) del estado o país de la siguiente lista que esté más cerca de mi dirección: Nueva York (EE. UU.), Alberta (Canadá), Londres (Reino Unido), Sídney (Australia).";
+const TH_LEY="มีผลทั่วโลกและตลอดไป เท่าที่สอดคล้องกับกฎหมายที่ใช้บังคับ และอยู่ภายใต้กฎหมาย (ไม่รวมหลักกฎหมายขัดกัน) ของรัฐ/ประเทศจากรายการต่อไปนี้ที่อยู่ใกล้ที่อยู่ของข้าพเจ้ามากที่สุด: นิวยอร์ก (สหรัฐอเมริกา) อัลเบอร์ตา (แคนาดา) ลอนดอน (สหราชอาณาจักร) ซิดนีย์ (ออสเตรเลีย)";
+const ES_DEF1="«Cesionarios» significa una persona, empresa o entidad a la que el Creador pueda ceder o licenciar derechos en virtud de esta autorización, así como los licenciatarios de dicha persona, empresa o entidad.";
+const ES_DEF2="«Creador» significa el fotógrafo, cineasta, ilustrador y/o titular de los derechos de autor indicado en esta autorización. «Medios» significa todos los medios, incluidos los digitales, electrónicos, impresos, televisión, cine o sesión de grabación.";
+const TH_DEF1="“ผู้รับโอนสิทธิ์” หมายถึง บุคคล บริษัท หรือนิติบุคคลที่ผู้สร้างสรรค์อาจโอนหรืออนุญาตให้ใช้สิทธิ์ภายใต้หนังสือยินยอมนี้ รวมถึงผู้ได้รับอนุญาตจากบุคคล บริษัท หรือนิติบุคคลดังกล่าว";
+const TH_DEF2="“ผู้สร้างสรรค์” หมายถึง ช่างภาพ ผู้สร้างภาพยนตร์ นักวาดภาพประกอบ และ/หรือเจ้าของลิขสิทธิ์ที่ระบุในหนังสือยินยอมนี้ “สื่อ” หมายถึง สื่อทุกประเภท รวมถึงดิจิทัล อิเล็กทรอนิกส์ สิ่งพิมพ์ โทรทัศน์ ภาพยนตร์ หรือการบันทึก";
+/* Cada párrafo: texto, o [negrita, texto], o {b:texto} (todo en negrita) */
+const LEGAL={model:{en:[
+"For Consideration acknowledged as received, and by signing this Model Release, I give the Creator and Assigns my permission to license and use the Content in any Media for any purpose (except pornographic or defamatory purposes) including marketing or promotion of any product or service globally, in any industry / sector. I further agree that the Content may be: combined with other images, text, graphics, film, audio, or audio-visual works; cropped, altered or modified; used to develop and improve machine learning models, AI, and other technologies.",
+"I accept that Biometric Data derived from the Content may be used by the Creator and Assigns for the purposes above (except for the purpose of unique identification) and I voluntarily and knowingly waive any statutory right or prohibition relating to my Biometric Data.",
+"I acknowledge and agree that except to the extent otherwise required by applicable law: I have no rights to the Content; I have no further right to additional payment or other compensation; I will make no further claim for any reason to the Creator or Assigns; this Model Release is binding upon my heirs and my assigns.",
+"I agree that this Model Release is irrevocable (except as indicated below), worldwide and perpetual, where consistent with applicable law, and governed by the laws (excluding the law of conflicts) of the state / country from the following list that is nearest to my address: New York (USA), Alberta (CAN), London (UK), Sydney (AUS).",
+PRIV,
+{b:"Descriptive text and keywords may be published and used in licensing, including Special Category Data. I understand that, to the extent certain data privacy laws apply to me, I may withdraw my consent for use of Special Category Data at any time by contacting the Creator or Assigns who are licensing the Content (unless such data has otherwise been used or made public with my permission)."},
+CTRL,
+"I represent and warrant that I am at least 18 years of age and have the full legal capacity to execute this Model Release.",
+["Duration of storage:","I agree that, subject to applicable data protection laws, the Creator and Assigns may store the Content, this Model Release, and associated data, including Biometric Data, for as long as necessary to fulfill the purposes described in this Model Release."],
+["Definitions:","\u201cAssigns\u201d means a person, company or entity to whom Creator may assign or license rights under this release as well as the licensees of any such person, company or entity. \u201cBiometric Data\u201d means personal data derived from the Content that represents (numerically, geometrically, or otherwise) a natural person\u2019s physical, physiological or behavioral features or characteristics. \u201cConsideration\u201d means $1 or something else of value I have received in exchange for the rights granted by me in this Model Release. \u201cContent\u201d means all photographs, film, audio, or other recording, still or moving, taken of me as part of the Shoot and all associated parts including any descriptive text, keywords or other metadata. \u201cCreator\u201d means the photographer, filmmaker, illustrator and / or copyright owner specified in this release. \u201cMedia\u201d means all media including digital, electronic, print, television, film, or recording session. \u201cSpecial Category Data\u201d is the following personal data associated with or provided by me: race / ethnicity, Biometric Data, health, sexual orientation, political opinions, union membership, religious or philosophical beliefs."]
+],es:[
+"Por la Contraprestación que reconozco haber recibido, y al firmar esta Autorización de Modelo, "+ES_USO,
+"Acepto que los Datos Biométricos derivados del Contenido puedan ser usados por el Creador y sus Cesionarios para los fines anteriores (excepto para la identificación única) y renuncio de forma voluntaria y consciente a cualquier derecho o prohibición legal relativos a mis Datos Biométricos.",
+"Reconozco y acepto que, salvo en la medida en que la ley aplicable exija otra cosa: no tengo derechos sobre el Contenido; no tengo derecho a ningún pago ni compensación adicional; no haré ninguna reclamación posterior por ningún motivo al Creador ni a sus Cesionarios; esta Autorización de Modelo obliga a mis herederos y a mis cesionarios.",
+"Acepto que esta Autorización de Modelo es irrevocable (salvo lo indicado más abajo), mundial y perpetua, "+ES_LEY,
+ES_PRIV,
+{b:"El texto descriptivo y las palabras clave podrán publicarse y usarse en la concesión de licencias, incluidos los Datos de Categoría Especial. Entiendo que, en la medida en que me sean aplicables determinadas leyes de privacidad, puedo retirar mi consentimiento para el uso de los Datos de Categoría Especial en cualquier momento contactando con el Creador o con los Cesionarios que licencian el Contenido (salvo que esos datos ya se hayan usado o hecho públicos con mi permiso)."},
+ES_CTRL,
+"Declaro y garantizo que tengo al menos 18 años y plena capacidad legal para firmar esta Autorización de Modelo.",
+["Duración del almacenamiento:","Acepto que, con sujeción a las leyes de protección de datos aplicables, el Creador y sus Cesionarios puedan conservar el Contenido, esta Autorización de Modelo y los datos asociados, incluidos los Datos Biométricos, durante el tiempo necesario para cumplir los fines descritos en esta Autorización de Modelo."],
+["Definiciones:",ES_DEF1+" «Datos Biométricos» significa datos personales derivados del Contenido que representan (numérica, geométricamente o de otro modo) los rasgos o características físicas, fisiológicas o de comportamiento de una persona. «Contraprestación» significa 1 $ u otra cosa de valor que he recibido a cambio de los derechos que concedo en esta Autorización de Modelo. «Contenido» significa todas las fotografías, películas, audio u otras grabaciones, fijas o en movimiento, tomadas de mí como parte de la Sesión y todas sus partes asociadas, incluidos textos descriptivos, palabras clave u otros metadatos. "+ES_DEF2+" «Datos de Categoría Especial» son los siguientes datos personales asociados a mí o facilitados por mí: raza u origen étnico, Datos Biométricos, salud, orientación sexual, opiniones políticas, afiliación sindical, creencias religiosas o filosóficas."]
+],th:[
+"เพื่อค่าตอบแทนที่ข้าพเจ้ายอมรับว่าได้รับแล้ว และโดยการลงนามในหนังสือยินยอมของนางแบบ/นายแบบฉบับนี้ "+TH_USO,
+"ข้าพเจ้ายอมรับว่าข้อมูลชีวมิติที่ได้จากเนื้อหาอาจถูกใช้โดยผู้สร้างสรรค์และผู้รับโอนสิทธิ์เพื่อวัตถุประสงค์ข้างต้น (ยกเว้นเพื่อการระบุตัวตนเฉพาะบุคคล) และข้าพเจ้าสละสิทธิ์หรือข้อห้ามตามกฎหมายใด ๆ ที่เกี่ยวกับข้อมูลชีวมิติของข้าพเจ้าโดยสมัครใจและโดยรู้ตัว",
+"ข้าพเจ้ารับทราบและตกลงว่า เว้นแต่กฎหมายที่ใช้บังคับจะกำหนดเป็นอย่างอื่น: ข้าพเจ้าไม่มีสิทธิ์ในเนื้อหา; ข้าพเจ้าไม่มีสิทธิ์ได้รับเงินหรือค่าตอบแทนอื่นเพิ่มเติม; ข้าพเจ้าจะไม่เรียกร้องใด ๆ เพิ่มเติมไม่ว่าด้วยเหตุผลใดต่อผู้สร้างสรรค์หรือผู้รับโอนสิทธิ์; หนังสือยินยอมฉบับนี้มีผลผูกพันทายาทและผู้รับโอนสิทธิ์ของข้าพเจ้า",
+"ข้าพเจ้าตกลงว่าหนังสือยินยอมฉบับนี้เพิกถอนไม่ได้ (ยกเว้นตามที่ระบุด้านล่าง) "+TH_LEY,
+TH_PRIV,
+{b:"ข้อความบรรยายและคำค้นหาอาจถูกเผยแพร่และใช้ในการอนุญาตให้ใช้สิทธิ์ รวมถึงข้อมูลประเภทพิเศษ ข้าพเจ้าเข้าใจว่า ในกรณีที่กฎหมายคุ้มครองข้อมูลส่วนบุคคลบางฉบับใช้บังคับกับข้าพเจ้า ข้าพเจ้าอาจถอนความยินยอมในการใช้ข้อมูลประเภทพิเศษได้ทุกเมื่อ โดยติดต่อผู้สร้างสรรค์หรือผู้รับโอนสิทธิ์ที่อนุญาตให้ใช้สิทธิ์ในเนื้อหา (เว้นแต่ข้อมูลดังกล่าวได้ถูกใช้หรือเผยแพร่ต่อสาธารณะแล้วโดยได้รับอนุญาตจากข้าพเจ้า)"},
+TH_CTRL,
+"ข้าพเจ้ารับรองและรับประกันว่าข้าพเจ้ามีอายุอย่างน้อย 18 ปี และมีความสามารถตามกฎหมายอย่างสมบูรณ์ในการลงนามในหนังสือยินยอมฉบับนี้",
+["ระยะเวลาการจัดเก็บ:","ข้าพเจ้าตกลงว่า ภายใต้กฎหมายคุ้มครองข้อมูลที่ใช้บังคับ ผู้สร้างสรรค์และผู้รับโอนสิทธิ์อาจจัดเก็บเนื้อหา หนังสือยินยอมฉบับนี้ และข้อมูลที่เกี่ยวข้อง รวมถึงข้อมูลชีวมิติ ไว้นานเท่าที่จำเป็นเพื่อให้บรรลุวัตถุประสงค์ที่ระบุในหนังสือยินยอมฉบับนี้"],
+["คำนิยาม:",TH_DEF1+" “ข้อมูลชีวมิติ” หมายถึง ข้อมูลส่วนบุคคลที่ได้จากเนื้อหา ซึ่งแสดงลักษณะทางกายภาพ สรีรวิทยา หรือพฤติกรรมของบุคคล (ในรูปแบบตัวเลข เรขาคณิต หรืออื่น ๆ) “ค่าตอบแทน” หมายถึง เงิน 1 ดอลลาร์สหรัฐ หรือสิ่งมีค่าอื่นที่ข้าพเจ้าได้รับเพื่อแลกกับสิทธิ์ที่ข้าพเจ้าให้ไว้ในหนังสือยินยอมนี้ “เนื้อหา” หมายถึง ภาพถ่าย ภาพยนตร์ เสียง หรือการบันทึกอื่นใดทั้งหมด ทั้งภาพนิ่งและภาพเคลื่อนไหว ที่ถ่ายข้าพเจ้าในการถ่ายทำ และส่วนที่เกี่ยวข้องทั้งหมด รวมถึงข้อความบรรยาย คำค้นหา หรือข้อมูลเมตาอื่น ๆ "+TH_DEF2+" “ข้อมูลประเภทพิเศษ” คือข้อมูลส่วนบุคคลต่อไปนี้ที่เกี่ยวข้องกับข้าพเจ้าหรือที่ข้าพเจ้าให้ไว้: เชื้อชาติ/ชาติพันธุ์ ข้อมูลชีวมิติ สุขภาพ รสนิยมทางเพศ ความคิดเห็นทางการเมือง การเป็นสมาชิกสหภาพแรงงาน ความเชื่อทางศาสนาหรือปรัชญา"]
+]},property:{en:[
+"As owner or authorized representative of the Property and by signing this Property Release, I give the Creator and Assigns my permission to license and use the Content in any Media for any purpose (except pornographic or defamatory purposes) including marketing or promotion of any product or service globally, in any industry / sector. I further agree that the Content may be: combined with other images, text, graphics, film, audio, or audio-visual works; cropped, altered or modified; used to develop and improve machine learning models, AI, and other technologies.",
+"I agree that I have received Consideration for the rights granted in this release. I acknowledge and agree that except to the extent otherwise required by applicable law: I have no rights to the Content; I have no further right to additional payment or other compensation; I will make no further claim for any reason to the Creator or Assigns; this Property Release is binding upon my heirs, assigns and any person claiming an interest in the Property at any time.",
+"I agree that this Property Release is irrevocable, worldwide and perpetual, where consistent with applicable law, and governed by the laws (excluding the law of conflicts) of the state / country from the following list that is nearest to my address: New York (USA), Alberta (CAN), London (UK), Sydney (AUS).",
+PRIV,CTRL,
+"I represent and warrant that I am at least 18 years of age. I have the full legal capacity to execute this Property Release and grant the rights herein granted with respect to the Property, and to bind all persons claiming an interest in the Property at any time.",
+["Duration of storage:","I agree that, subject to applicable data protection laws, the Creator and Assigns may store the Content, this Property Release, and associated data, including my personal data, for as long as necessary to fulfill the purposes described in this Property Release."],
+["Definitions:","\u201cAssigns\u201d means a person, company or entity to whom Creator may assign or license rights under this release as well as the licensees of any such person, company or entity. \u201cConsideration\u201d means $1 or something else of value I have received in exchange for the rights granted by me in this Property Release. \u201cContent\u201d means all photographs, film, audio, or other recording, still or moving, taken of the Property as part of the Shoot and all associated parts including any descriptive text, keywords or other metadata. \u201cCreator\u201d means the photographer, filmmaker, illustrator and/or copyright owner specified in this release. \u201cMedia\u201d means all media including digital, electronic, print, television, film, or recording session. \u201cProperty\u201d means the place and or property (real estate or intellectual property) that is the subject of the Shoot. \u201cShoot\u201d means the photographic or film session described in this form."]
+],es:[
+"Como propietario o representante autorizado de la Propiedad, y al firmar esta Autorización de Propiedad, "+ES_USO,
+"Acepto que he recibido una Contraprestación por los derechos concedidos en esta autorización. Reconozco y acepto que, salvo en la medida en que la ley aplicable exija otra cosa: no tengo derechos sobre el Contenido; no tengo derecho a ningún pago ni compensación adicional; no haré ninguna reclamación posterior por ningún motivo al Creador ni a sus Cesionarios; esta Autorización de Propiedad obliga a mis herederos, cesionarios y a cualquier persona que reclame un interés en la Propiedad en cualquier momento.",
+"Acepto que esta Autorización de Propiedad es irrevocable, mundial y perpetua, "+ES_LEY,
+ES_PRIV,ES_CTRL,
+"Declaro y garantizo que tengo al menos 18 años. Tengo plena capacidad legal para firmar esta Autorización de Propiedad y conceder los derechos aquí otorgados sobre la Propiedad, y para obligar a todas las personas que reclamen un interés en la Propiedad en cualquier momento.",
+["Duración del almacenamiento:","Acepto que, con sujeción a las leyes de protección de datos aplicables, el Creador y sus Cesionarios puedan conservar el Contenido, esta Autorización de Propiedad y los datos asociados, incluidos mis datos personales, durante el tiempo necesario para cumplir los fines descritos en esta Autorización de Propiedad."],
+["Definiciones:",ES_DEF1+" «Contraprestación» significa 1 $ u otra cosa de valor que he recibido a cambio de los derechos que concedo en esta Autorización de Propiedad. «Contenido» significa todas las fotografías, películas, audio u otras grabaciones, fijas o en movimiento, tomadas de la Propiedad como parte de la Sesión y todas sus partes asociadas, incluidos textos descriptivos, palabras clave u otros metadatos. "+ES_DEF2+" «Propiedad» significa el lugar o la propiedad (inmueble o propiedad intelectual) que es objeto de la Sesión. «Sesión» significa la sesión fotográfica o de filmación descrita en este formulario."]
+],th:[
+"ในฐานะเจ้าของหรือผู้แทนที่ได้รับมอบอำนาจของทรัพย์สิน และโดยการลงนามในหนังสือยินยอมให้ใช้ทรัพย์สินฉบับนี้ "+TH_USO,
+"ข้าพเจ้าตกลงว่าได้รับค่าตอบแทนสำหรับสิทธิ์ที่ให้ไว้ในหนังสือยินยอมนี้แล้ว ข้าพเจ้ารับทราบและตกลงว่า เว้นแต่กฎหมายที่ใช้บังคับจะกำหนดเป็นอย่างอื่น: ข้าพเจ้าไม่มีสิทธิ์ในเนื้อหา; ข้าพเจ้าไม่มีสิทธิ์ได้รับเงินหรือค่าตอบแทนอื่นเพิ่มเติม; ข้าพเจ้าจะไม่เรียกร้องใด ๆ เพิ่มเติมไม่ว่าด้วยเหตุผลใดต่อผู้สร้างสรรค์หรือผู้รับโอนสิทธิ์; หนังสือยินยอมฉบับนี้มีผลผูกพันทายาท ผู้รับโอนสิทธิ์ และบุคคลใดก็ตามที่อ้างสิทธิ์ในทรัพย์สินไม่ว่าเวลาใด",
+"ข้าพเจ้าตกลงว่าหนังสือยินยอมให้ใช้ทรัพย์สินฉบับนี้เพิกถอนไม่ได้ "+TH_LEY,
+TH_PRIV,TH_CTRL,
+"ข้าพเจ้ารับรองและรับประกันว่าข้าพเจ้ามีอายุอย่างน้อย 18 ปี ข้าพเจ้ามีความสามารถตามกฎหมายอย่างสมบูรณ์ในการลงนามในหนังสือยินยอมฉบับนี้และให้สิทธิ์ตามที่ระบุไว้เกี่ยวกับทรัพย์สิน และผูกพันบุคคลทั้งหมดที่อ้างสิทธิ์ในทรัพย์สินไม่ว่าเวลาใด",
+["ระยะเวลาการจัดเก็บ:","ข้าพเจ้าตกลงว่า ภายใต้กฎหมายคุ้มครองข้อมูลที่ใช้บังคับ ผู้สร้างสรรค์และผู้รับโอนสิทธิ์อาจจัดเก็บเนื้อหา หนังสือยินยอมฉบับนี้ และข้อมูลที่เกี่ยวข้อง รวมถึงข้อมูลส่วนบุคคลของข้าพเจ้า ไว้นานเท่าที่จำเป็นเพื่อให้บรรลุวัตถุประสงค์ที่ระบุในหนังสือยินยอมฉบับนี้"],
+["คำนิยาม:",TH_DEF1+" “ค่าตอบแทน” หมายถึง เงิน 1 ดอลลาร์สหรัฐ หรือสิ่งมีค่าอื่นที่ข้าพเจ้าได้รับเพื่อแลกกับสิทธิ์ที่ข้าพเจ้าให้ไว้ในหนังสือยินยอมนี้ “เนื้อหา” หมายถึง ภาพถ่าย ภาพยนตร์ เสียง หรือการบันทึกอื่นใดทั้งหมด ทั้งภาพนิ่งและภาพเคลื่อนไหว ที่ถ่ายทรัพย์สินในการถ่ายทำ และส่วนที่เกี่ยวข้องทั้งหมด รวมถึงข้อความบรรยาย คำค้นหา หรือข้อมูลเมตาอื่น ๆ "+TH_DEF2+" “ทรัพย์สิน” หมายถึง สถานที่หรือทรัพย์สิน (อสังหาริมทรัพย์หรือทรัพย์สินทางปัญญา) ที่เป็นเป้าหมายของการถ่ายทำ “การถ่ายทำ” หมายถึง การถ่ายภาพหรือถ่ายภาพยนตร์ที่ระบุในแบบฟอร์มนี้"]
+]}};
 const T={
- name:{en:'Model full name',es:'Nombre completo del modelo',th:'ชื่อ-นามสกุล (ตัวอักษรภาษาอังกฤษ)'},
+ name:{en:'Full legal name',es:'Nombre legal completo',th:'ชื่อ-นามสกุลตามกฎหมาย (ตัวอักษรภาษาอังกฤษ)'},
  dob:{en:'Date of birth',es:'Fecha de nacimiento',th:'วันเดือนปีเกิด'},
- gender:{en:'Gender',es:'Sexo',th:'เพศ'},
- addr:{en:'Address',es:'Dirección',th:'ที่อยู่'},
- city:{en:'City and postcode',es:'Ciudad y código postal',th:'เมืองและรหัสไปรษณีย์'},
+ guard:{en:'Parent / guardian full legal name (under 18)',es:'Nombre del padre, madre o tutor (menor de 18)',th:'ชื่อ-นามสกุลผู้ปกครอง (อายุต่ำกว่า 18 ปี)'},
+ addr:{en:'Residence address',es:'Dirección de residencia',th:'ที่อยู่ปัจจุบัน'},
+ city:{en:'Town / City',es:'Ciudad',th:'เมือง/อำเภอ'},
+ state:{en:'State / Province',es:'Provincia',th:'จังหวัด'},
+ zip:{en:'Zip / Postal code',es:'Código postal',th:'รหัสไปรษณีย์'},
  country:{en:'Country',es:'País',th:'ประเทศ'},
  phone:{en:'Phone',es:'Teléfono',th:'เบอร์โทรศัพท์'},
  email:{en:'Email',es:'Correo electrónico',th:'อีเมล'},
- eth:{en:'Ethnicity (optional)',es:'Etnia (opcional)',th:'เชื้อชาติ (ไม่บังคับ)'},
- photo:{en:'Photo of the model',es:'Foto del modelo',th:'รูปถ่ายของนางแบบ/นายแบบ'},
- msig:{en:'Model signature',es:'Firma del modelo',th:'ลายเซ็นของนางแบบ/นายแบบ'},
- pname:{en:'Parent / guardian name (under 18)',es:'Nombre del padre, madre o tutor (menor de 18)',th:'ชื่อผู้ปกครอง (อายุต่ำกว่า 18 ปี)'},
- psig:{en:'Parent / guardian signature',es:'Firma del padre, madre o tutor',th:'ลายเซ็นผู้ปกครอง'},
- wname:{en:'Witness name',es:'Nombre del testigo',th:'ชื่อพยาน'},
- wsig:{en:'Witness signature',es:'Firma del testigo',th:'ลายเซ็นพยาน'},
+ gender:{en:'Sex / Gender identity (voluntary)',es:'Sexo / identidad de género (voluntario)',th:'เพศ / อัตลักษณ์ทางเพศ (ไม่บังคับ)'},
+ eth:{en:'Race / Ethnicity (voluntary)',es:'Raza / etnia (voluntario)',th:'เชื้อชาติ / ชาติพันธุ์ (ไม่บังคับ)'},
+ photo:{en:'Photo',es:'Foto',th:'รูปถ่าย'},
+ sig:{en:'Signature',es:'Firma',th:'ลายเซ็น'},
+ pdesc:{en:'Property description',es:'Descripción de la propiedad',th:'รายละเอียดทรัพย์สิน'},
+ paddr:{en:'Property address',es:'Dirección de la propiedad',th:'ที่อยู่ของทรัพย์สิน'},
+ own:{en:'Ownership',es:'Titularidad',th:'ความเป็นเจ้าของ'},
+ signer:{en:'Individual or employee full legal name',es:'Nombre legal completo de la persona que firma',th:'ชื่อ-นามสกุลของผู้ลงนาม (ตัวอักษรภาษาอังกฤษ)'},
  sign:{en:'Sign here with your finger',es:'Firma aquí con el dedo',th:'เซ็นชื่อตรงนี้ด้วยนิ้ว'},
  tap:{en:'Tap to sign',es:'Toca para firmar',th:'แตะเพื่อเซ็นชื่อ'},
- sum:{en:'By signing, you allow the photographer to use and license the photos and videos of you from this shoot, in any media, worldwide and forever, for any purpose except pornographic or defamatory. You have received your payment and will make no further claim. Your personal information will not be made public.',
-  es:'Al firmar, permites que el fotógrafo use y licencie las fotos y vídeos tuyos de esta sesión, en cualquier medio, en todo el mundo y para siempre, para cualquier fin salvo pornográfico o difamatorio. Has recibido tu pago y no reclamarás nada más. Tus datos personales no se harán públicos. El contrato válido es el texto en inglés.',
-  th:'เมื่อเซ็นเอกสารนี้ คุณอนุญาตให้ช่างภาพนำภาพถ่ายและวิดีโอของคุณจากการถ่ายทำครั้งนี้ไปใช้และขายลิขสิทธิ์ได้ในทุกสื่อ ทั่วโลก ตลอดไป เพื่อวัตถุประสงค์ใดก็ได้ ยกเว้นสื่อลามกหรือการหมิ่นประมาท คุณได้รับค่าตอบแทนแล้วและจะไม่เรียกร้องเพิ่มเติม ข้อมูลส่วนตัวของคุณจะไม่ถูกเปิดเผยต่อสาธารณะ สัญญาที่มีผลทางกฎหมายคือฉบับภาษาอังกฤษ'}
+ ref:{en:'',es:'Traducción de referencia. El contrato que se firma y vale legalmente es el texto en inglés.',th:'คำแปลนี้ใช้เพื่อความเข้าใจเท่านั้น สัญญาที่ลงนามและมีผลทางกฎหมายคือฉบับภาษาอังกฤษ'}
 };
-const GEN=[['','—'],['Male','Male / Hombre / ชาย'],['Female','Female / Mujer / หญิง'],['Other','Other / Otro / อื่น ๆ']];
+const OWN=[['individual','Individual Owner','Propietario individual','เจ้าของรายบุคคล'],['corporate','Corporate Owner','Empresa propietaria','เจ้าของเป็นนิติบุคคล'],['rep','Authorized Representative of Corporate Owner','Representante autorizado de la empresa','ผู้แทนที่ได้รับมอบอำนาจของนิติบุคคล']];
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const mdy=s=>{if(!s)return'';const[a,b,c]=s.split('-');return b+'/'+c+'/'+a};
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
-const cfg={get(k,d){try{const v=localStorage.getItem('rel_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('rel_'+k,JSON.stringify(v))}catch(e){}}};
+const n5=n=>String(n||0).padStart(5,'0');
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-/* ---- almacén ---- */
+/* ---- datos de texto: copia local + hoja del Cuaderno (misma URL que el Cuaderno) ---- */
+let store=ls.get('rel.store',{}), pend=new Set(ls.get('rel.pend',[])), estado='';
+const url=()=>ls.get('cuaderno.url','')||ls.get('rel.url','');
+const persist=()=>{ls.set('rel.store',store);ls.set('rel.pend',[...pend])};
+const vivos=()=>Object.values(store).filter(r=>!r.archivada).sort((a,b)=>(b.shoot.date||'').localeCompare(a.shoot.date||'')||(b.num||0)-(a.num||0));
+function guardar(r){r.actualizada=new Date().toISOString();r.nombre=r.clase==='property'?r.p.desc:r.m.name;r.fecha=r.shoot.date;store[r.id]=r;pend.add(r.id);persist();clearTimeout(guardar.t);guardar.t=setTimeout(sync,1500)}
+/* Un registro que llega de fuera puede venir a medias: se completa con los campos que falten. */
+function completo(s){const b=nuevo(s.clase==='property'?'property':'model');return {...b,...s,shoot:{...b.shoot,...(s.shoot||{})},m:{...b.m,...(s.m||{})},p:{...b.p,...(s.p||{})}}}
+async function sync(){
+  const u=url();if(!u){estado='Sin conectar con el Cuaderno';pinta();return}
+  try{
+    if(pend.size){const ss=[...pend].map(i=>store[i]).filter(Boolean);
+      const j=await(await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({sesiones:ss})})).json();if(!j.ok)throw 0;
+      ss.forEach(s=>{if(store[s.id]&&store[s.id].actualizada===s.actualizada)pend.delete(s.id)})}
+    const j=await(await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now())).json();if(!j.ok)throw 0;
+    let ch=false;for(const s of j.sesiones){if(!s||s.tipo!=='rel'||pend.has(s.id))continue;const m=store[s.id];
+      if(!m||(s.actualizada||'')>(m.actualizada||'')){const n=completo(s);if(m){n.foto=n.foto||m.foto;n.firmado=n.firmado||m.firmado}store[s.id]=n;ch=true}}
+    ls.set('rel.sesiones',j.sesiones.filter(s=>s&&!s.tipo&&s.fecha).map(s=>({id:s.id,nombre:s.nombre,fecha:s.fecha})));
+    persist();estado='Sincronizado '+new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});if(ch&&vista==='lista')lista();else pinta();
+  }catch(e){estado='Sin conexión · guardado en este aparato';pinta()}
+}
+const pinta=()=>{const e=$('#st');if(e)e.textContent=estado};
+/* ---- foto y firmas: solo en este aparato ---- */
 let db;
-function abrir(){return new Promise((ok,ko)=>{const r=indexedDB.open('releases',1);r.onupgradeneeded=()=>r.result.createObjectStore('r',{keyPath:'id'});r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>ko(r.error)})}
-const tx=(m,f)=>new Promise((ok,ko)=>{const t=db.transaction('r',m),q=f(t.objectStore('r'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)});
-const todos=()=>tx('readonly',s=>s.getAll()).then(a=>a.sort((x,y)=>y.num-x.num));
-const guardar=r=>{r.updated=Date.now();return tx('readwrite',s=>s.put(r))};
+function abrir(){return new Promise((ok,ko)=>{const r=indexedDB.open('releases2',1);r.onupgradeneeded=()=>r.result.createObjectStore('b',{keyPath:'id'});r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>ko(r.error)})}
+const tx=(m,f)=>new Promise((ok,ko)=>{const t=db.transaction('b',m),q=f(t.objectStore('b'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)});
+const blob=async id=>(await tx('readonly',s=>s.get(id)))||{id,photo:'',sig:''};
+const putBlob=b=>tx('readwrite',s=>s.put(b));
 
-function nuevo(base){
-  const num=cfg.get('num',0)+1;cfg.set('num',num);
-  const r={id:uid(),num,lang:base?base.lang:cfg.get('lang','th'),created:Date.now(),date:hoy(),
-    shoot:base?{...base.shoot}:{date:hoy(),location:'',ref:''},
-    ph:{name:cfg.get('phname','')},
-    m:{name:'',dob:'',gender:'',addr:'',city:'',country:'',phone:'',email:'',eth:'',photo:'',sig:''},
-    par:{name:'',sig:''},w:{name:'',sig:''}};
-  return r;
+function nuevo(clase,base){
+  const num=Math.max(ls.get('rel.num',0),...Object.values(store).map(r=>r.num||0))+1;
+  return {id:'rel_'+uid(),tipo:'rel',clase,num,lang:base?base.lang:ls.get('rel.lang','th'),creada:new Date().toISOString(),date:hoy(),sesion:base?base.sesion||'':'',
+    shoot:base?{...base.shoot}:{date:hoy(),country:'Thailand',state:'Bangkok',ref:''},
+    m:{name:'',dob:'',guard:'',addr:'',city:'',state:'',zip:'',country:'',phone:'',email:'',gender:'',eth:''},
+    p:{desc:'',addr:'',city:'',zip:'',country:'',own:'individual',signer:'',phone:'',email:''},foto:false,firmado:false};
 }
-/* Duplicar: se queda todo (sesión, dirección, teléfono, correo, etnia, testigo) menos lo personal de cada uno. */
-function duplicar(o){
-  const r=nuevo(o);
-  r.m={...o.m,name:'',dob:'',gender:'',photo:'',sig:''};
-  r.w={name:o.w.name,sig:''};
-  return r;
-}
-const edad=r=>{if(!r.m.dob)return 99;const a=new Date(r.m.dob),b=new Date(r.date||hoy());let e=b.getFullYear()-a.getFullYear();if(b<new Date(b.getFullYear(),a.getMonth(),a.getDate()))e--;return e};
-const falta=r=>{const f=[];if(!r.m.name)f.push('nombre');if(!r.m.dob)f.push('nacimiento');if(!r.m.photo)f.push('foto');if(!r.m.sig&&edad(r)>=18)f.push('firma');if(edad(r)<18&&!r.par.sig)f.push('firma tutor');if(!cfg.get('phsig',''))f.push('tu firma');return f};
+/* Duplicar: se queda todo (sesión, dirección, teléfono, correo, etnia) menos lo personal de cada uno. */
+function duplicar(o){const r=nuevo(o.clase,o);r.m={...o.m,name:'',dob:'',guard:'',gender:''};r.p={...o.p};return r}
+const edad=r=>{if(r.clase!=='model'||!r.m.dob)return 99;const a=new Date(r.m.dob),b=new Date(r.date||hoy());let e=b.getFullYear()-a.getFullYear();if(b<new Date(b.getFullYear(),a.getMonth(),a.getDate()))e--;return e};
+const falta=r=>{const f=[];if(r.clase==='model'){if(!r.m.name)f.push('nombre');if(!r.m.dob)f.push('nacimiento');if(edad(r)<18&&!r.m.guard)f.push('tutor')}else{if(!r.p.desc)f.push('descripción');if(!r.p.signer)f.push('quién firma')}
+  if(!r.foto)f.push('foto');if(!r.firmado)f.push('firma');if(!ls.get('rel.phsig',''))f.push('tu firma');return f};
+const titulo=r=>r.clase==='model'?(r.m.name||'(sin nombre)'):(r.p.desc||'(propiedad sin nombre)');
 
 /* ---- lista ---- */
-async function lista(){
-  const a=await todos();
-  $('#app').innerHTML=`<h1>Releases</h1>
-  <div class="row"><button class="p" id="bN">+ Nuevo release</button><button id="bF">Mis datos y firma</button><button id="bE">Copia de seguridad</button></div>
-  <p class="mut">Todo se guarda solo en este aparato.</p>
-  ${a.map(r=>{const f=falta(r);return `<div class="card"><b>${esc(r.m.name||'(sin nombre)')}</b>
-   <div class="mut">#${String(r.num).padStart(5,'0')} · ${esc(r.shoot.ref||'sin sesión')} · ${mdy(r.shoot.date)}</div>
+let vista='lista';
+function lista(){
+  vista='lista';const a=vivos();let g=null;
+  $('#app').innerHTML=`<div class="row" style="margin-top:10px"><a class="b" href="index.html" style="padding:7px 10px;font-size:14px">‹ Cuaderno</a><span style="flex:1"></span><span class="mut" id="st">${esc(estado)}</span></div>
+  <h1>Releases</h1>
+  <div class="row"><button class="p" id="bM">+ Model</button><button class="p" id="bP">+ Property</button><button id="bF">Mis datos y firma</button></div>
+  ${a.map(r=>{const f=falta(r),k=(r.shoot.date||'')+' · '+(r.shoot.ref||'sin sesión'),h=k!==g?`<h2>${esc(k)}</h2>`:'';g=k;return h+`<div class="card"><b>${esc(titulo(r))}</b>
+   <div class="mut">${r.clase==='model'?'Model':'Property'} · #${n5(r.num)}</div>
    <div class="mut ${f.length?'bad':''}">${f.length?'Falta: '+f.join(', '):'Completo'}</div>
    <div class="row" style="margin-top:8px"><button class="s" data-a="e" data-i="${r.id}">Abrir</button><button class="s" data-a="d" data-i="${r.id}">Duplicar</button><button class="s" data-a="p" data-i="${r.id}">PDF</button><button class="s" data-a="j" data-i="${r.id}">JPG</button></div></div>`}).join('')||'<p class="mut">Aún no hay ninguno.</p>'}`;
-  $('#bN').onclick=()=>{const r=nuevo(a[0]);guardar(r).then(()=>editar(r))};
-  $('#bF').onclick=ajustes;$('#bE').onclick=()=>copia(a);
-  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const r=a.find(x=>x.id===b.dataset.i);
-    if(b.dataset.a==='e')editar(r);else if(b.dataset.a==='d'){const n=duplicar(r);guardar(n).then(()=>editar(n))}else pdf(r,b.dataset.a==='j')});
+  const mk=t=>{const r=nuevo(t,a[0]);guardar(r);editar(r)};
+  $('#bM').onclick=()=>mk('model');$('#bP').onclick=()=>mk('property');$('#bF').onclick=ajustes;
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const r=store[b.dataset.i],k=b.dataset.a;
+    if(k==='e')editar(r);else if(k==='d'){const n=duplicar(r);guardar(n);editar(n)}else salida(r,k==='j')});
 }
 /* ---- ajustes del fotógrafo ---- */
 function ajustes(){
+  vista='aj';const s=ls.get('rel.phsig','');
   $('#app').innerHTML=`<h1>Mis datos y firma</h1>
-  <label>Photographer / Filmmaker name<input id="pn" value="${esc(cfg.get('phname',''))}"></label>
-  <label>Mi firma (se pone en todos los releases)</label><div class="sig" id="ps">${cfg.get('phsig','')?`<img src="${cfg.get('phsig')}">`:'Toca para firmar'}</div>
+  <label>Creator full legal name<input id="pn" value="${esc(ls.get('rel.phname',''))}"></label>
+  <label>Mi firma (se pone en todos los releases)</label><div class="sig" id="ps">${s?`<img src="${s}">`:'Toca para firmar'}</div>
+  <label>Último número usado (el siguiente release sigue desde aquí)<input id="nu" type="number" inputmode="numeric" value="${ls.get('rel.num',0)}"></label>
+  ${ls.get('cuaderno.url','')?'':`<label>Dirección de la hoja del Cuaderno (la misma URL /exec del Cuaderno)<input id="ur" value="${esc(ls.get('rel.url',''))}"></label>`}
   <div class="bar"><button class="p" id="ok">Guardar</button></div>`;
-  $('#ps').onclick=()=>firmar('Firma del fotógrafo',d=>{cfg.set('phsig',d);ajustes()});
-  $('#pn').oninput=e=>cfg.set('phname',e.target.value);
+  $('#ps').onclick=()=>firmar('Firma del fotógrafo',d=>{ls.set('rel.phsig',d);ajustes()});
+  $('#pn').oninput=e=>ls.set('rel.phname',e.target.value.trim());
+  $('#nu').oninput=e=>ls.set('rel.num',+e.target.value||0);
+  if($('#ur'))$('#ur').onchange=e=>{ls.set('rel.url',e.target.value.trim());sync()};
   $('#ok').onclick=lista;
 }
-function copia(a){
-  const b=new Blob([JSON.stringify({v:1,num:cfg.get('num',0),releases:a})],{type:'application/json'});
-  compartir(new File([b],'releases-copia-'+hoy()+'.json',{type:'application/json'}));
-}
 /* ---- formulario ---- */
-function editar(r){
-  const L=r.lang, lab=k=>`${T[k].en}${L!=='en'?`<small>${T[k][L]}</small>`:''}`;
-  const menor=edad(r)<18;
-  const inp=(k,p,t='text',x='')=>`<label>${lab(k)}<input type="${t}" data-p="${p}" value="${esc(p.split('.').reduce((o,q)=>o[q],r))}" ${x}></label>`;
-  const sig=(k,p)=>{const v=p.split('.').reduce((o,q)=>o[q],r);return `<label>${lab(k)}</label><div class="sig" data-s="${p}" data-k="${k}">${v?`<img src="${v}">`:T.tap[L]}</div>`};
+const parrafos=a=>a.map(p=>'<p>'+(typeof p==='string'?esc(p):p.b?'<b>'+esc(p.b)+'</b>':'<b>'+esc(p[0])+'</b> '+esc(p[1]))+'</p>').join('');
+async function editar(r){
+  vista='ed';const L=r.lang,B=await blob(r.id),M=r.clase==='model',pre=M?'m.':'p.';
+  const lab=k=>`${T[k].en}${L!=='en'?`<small>${T[k][L]}</small>`:''}`;
+  const val=p=>p.split('.').reduce((a,q)=>a[q],r);
+  const inp=(k,p,t='text',x='')=>`<label>${lab(k)}<input type="${t}" data-p="${p}" value="${esc(val(p))}" ${x}></label>`;
+  const menor=edad(r)<18, ses=ls.get('rel.sesiones',[]).filter(s=>s.fecha>=hoy().slice(0,8)+'01').sort((a,b)=>a.fecha.localeCompare(b.fecha));
   $('#app').innerHTML=`<div class="row" style="margin-top:10px"><button class="s" id="bk">‹ Lista</button><span style="flex:1"></span>
    <select id="lg" style="width:auto;margin:0"><option value="th">ไทย</option><option value="en">English</option><option value="es">Español</option></select></div>
-  <h1>Model Release #${String(r.num).padStart(5,'0')}</h1>
+  <h1>${M?'Model':'Property'} Release #${n5(r.num)}</h1>
   <h2>Sesión (la rellenas tú)</h2>
+  ${ses.length?`<label>Sesión del Cuaderno<select id="se"><option value="">—</option>${ses.map(s=>`<option value="${s.id}" ${r.sesion===s.id?'selected':''}>${esc(s.fecha+' '+s.nombre)}</option>`).join('')}</select></label>`:''}
   <div class="two"><label>Shoot date<input type="date" data-p="shoot.date" value="${esc(r.shoot.date)}"></label><label>Date signed<input type="date" data-p="date" value="${esc(r.date)}"></label></div>
-  <label>Shoot location<input data-p="shoot.location" value="${esc(r.shoot.location)}" placeholder="Thailand/Bangkok"></label>
-  <label>Shoot name / ref<input data-p="shoot.ref" value="${esc(r.shoot.ref)}"></label>
-  <h2>Model</h2>
-  ${inp('name','m.name','text','autocapitalize="words"')}
-  <div class="two">${inp('dob','m.dob','date')}<label>${lab('gender')}<select data-p="m.gender">${GEN.map(g=>`<option value="${g[0]}" ${r.m.gender===g[0]?'selected':''}>${g[1]}</option>`).join('')}</select></label></div>
-  ${inp('addr','m.addr')}
-  <div class="two">${inp('city','m.city')}${inp('country','m.country')}</div>
-  <div class="two">${inp('phone','m.phone','tel')}${inp('email','m.email','email')}</div>
-  ${inp('eth','m.eth','text','placeholder="Asian, Thai"')}
-  <label>${lab('photo')}</label><div class="row"><div class="foto" id="ft" style="${r.m.photo?`background-image:url(${r.m.photo})`:''}"></div><input type="file" accept="image/*" capture="user" id="fi" style="width:auto;flex:1;min-width:0"></div>
+  <div class="two"><label>Shoot country<input data-p="shoot.country" value="${esc(r.shoot.country)}"></label><label>Shoot state / province<input data-p="shoot.state" value="${esc(r.shoot.state)}"></label></div>
+  <label>Shoot description / ref<input data-p="shoot.ref" value="${esc(r.shoot.ref)}"></label>
+  <h2>${M?'Model':'Property'}</h2>
+  ${M?inp('name','m.name','text','autocapitalize="words"')+inp('dob','m.dob','date')+(menor?inp('guard','m.guard','text','autocapitalize="words"'):'')
+     :inp('pdesc','p.desc')}
+  ${inp(M?'addr':'paddr',pre+'addr')}
+  <div class="two">${inp('city',pre+'city')}${M?inp('state','m.state'):inp('zip','p.zip')}</div>
+  <div class="two">${M?inp('zip','m.zip'):''}${inp('country',pre+'country')}</div>
+  ${M?'':`<label>${lab('own')}<select data-p="p.own">${OWN.map(w=>`<option value="${w[0]}" ${r.p.own===w[0]?'selected':''}>${w[1]}${L==='es'?' · '+w[2]:L==='th'?' · '+w[3]:''}</option>`).join('')}</select></label>`+inp('signer','p.signer','text','autocapitalize="words"')}
+  <div class="two">${inp('phone',pre+'phone','tel')}${inp('email',pre+'email','email')}</div>
+  ${M?`<div class="two">${inp('gender','m.gender','text','placeholder="Female"')}${inp('eth','m.eth','text','placeholder="Southeast Asian"')}</div>`:''}
+  <label>${lab('photo')}</label><div class="row"><div class="foto" id="ft" style="${B.photo?`background-image:url(${B.photo})`:''}"></div><input type="file" accept="image/*" id="fi" style="width:auto;flex:1"></div>
   <h2>Release</h2>
-  <div class="sum">${T.sum[L]}</div>
-  <details><summary class="mut" style="margin-top:8px">Full release text (English)</summary><div class="legal">${esc(LEGAL.join('\n\n'))}</div></details>
-  ${menor?inp('pname','par.name')+sig('psig','par.sig'):sig('msig','m.sig')}
-  <h2>Witness</h2>
-  ${inp('wname','w.name')}${sig('wsig','w.sig')}
-  <div class="bar row"><button class="p" id="pd">PDF</button><button id="pj">JPG</button><button id="dp">Duplicar</button><span style="flex:1"></span><button id="ls">Hecho</button></div>`;
+  <div class="legal">${L!=='en'?`<p class="mut">${T.ref[L]}</p>`:''}${parrafos(LEGAL[r.clase][L])}</div>
+  ${L!=='en'?`<details><summary class="mut" style="margin-top:8px">English text (the one that is signed)</summary><div class="legal">${parrafos(LEGAL[r.clase].en)}</div></details>`:''}
+  <label>${lab('sig')}</label><div class="sig" id="sg">${B.sig?`<img src="${B.sig}">`:T.tap[L]}</div>
+  <div class="bar row"><button class="p" id="pd">PDF</button><button id="pj">JPG</button><button id="dp">Duplicar</button><span style="flex:1"></span><button id="ar" class="s">Archivar</button><button id="ls">Hecho</button></div>`;
   $('#lg').value=L;
-  $('#lg').onchange=e=>{r.lang=e.target.value;cfg.set('lang',r.lang);guardar(r);editar(r)};
-  const set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,q)=>o[q],r)[l]=v};
-  document.querySelectorAll('[data-p]').forEach(i=>i.onchange=()=>{set(i.dataset.p,i.value.trim());guardar(r);if(i.dataset.p==='m.dob'||i.dataset.p==='date'){if((edad(r)<18)!==menor)editar(r)}});
-  document.querySelectorAll('[data-s]').forEach(d=>d.onclick=()=>firmar(T[d.dataset.k].en+(L!=='en'?' · '+T[d.dataset.k][L]:'')+' — '+T.sign[L],v=>{set(d.dataset.s,v);guardar(r).then(()=>{const y=scrollY;editar(r);scrollTo(0,y)})}));
-  $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r.m.photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(im.src);guardar(r);$('#ft').style.backgroundImage=`url(${r.m.photo})`};im.src=URL.createObjectURL(f)};
+  $('#lg').onchange=e=>{r.lang=e.target.value;ls.set('rel.lang',r.lang);guardar(r);editar(r)};
+  const set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,q)=>a[q],r)[l]=v};
+  document.querySelectorAll('[data-p]').forEach(i=>i.onchange=()=>{set(i.dataset.p,i.value.trim());guardar(r);if((i.dataset.p==='m.dob'||i.dataset.p==='date')&&(edad(r)<18)!==menor)editar(r)});
+  if($('#se'))$('#se').onchange=e=>{const s=ses.find(x=>x.id===e.target.value);r.sesion=e.target.value;if(s){r.shoot.date=s.fecha;r.shoot.ref=s.nombre}guardar(r);editar(r)};
+  $('#sg').onclick=()=>firmar(T.sig.en+(L!=='en'?' · '+T.sig[L]:'')+' — '+T.sign[L],async v=>{B.sig=v;await putBlob(B);r.firmado=true;guardar(r);const y=scrollY;await editar(r);scrollTo(0,y)});
+  $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=async()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);B.photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(im.src);await putBlob(B);r.foto=true;guardar(r);$('#ft').style.backgroundImage=`url(${B.photo})`};im.src=URL.createObjectURL(f)};
   $('#bk').onclick=$('#ls').onclick=lista;
-  $('#pd').onclick=()=>pdf(r);
-  $('#pj').onclick=()=>pdf(r,true);
-  $('#dp').onclick=()=>{const n=duplicar(r);guardar(n).then(()=>{editar(n);scrollTo(0,0)})};
+  $('#pd').onclick=()=>salida(r);$('#pj').onclick=()=>salida(r,true);
+  $('#dp').onclick=()=>{const n=duplicar(r);guardar(n);editar(n).then(()=>scrollTo(0,0))};
+  $('#ar').onclick=()=>{r.archivada=true;guardar(r);lista()};
 }
 /* ---- firma ---- */
 function firmar(titulo,cb){
@@ -194,43 +289,53 @@ function firmar(titulo,cb){
     const m=6,w=(mxx-mnx+2*m)*dpr,h=(mxy-mny+2*m)*dpr,o=document.createElement('canvas');o.width=w;o.height=h;
     o.getContext('2d').drawImage(c,(mnx-m)*dpr,(mny-m)*dpr,w,h,0,0,w,h);fin();cb(o.toDataURL('image/png'))};
 }
-/* ---- PDF: se dibuja la hoja A4 en un lienzo (igual que la de Easy Release) y se mete como imagen en un PDF ---- */
+/* ---- hoja A4: se dibuja en un lienzo con la misma disposición que el Enhanced de Easy Release y se guarda como JPG o como PDF ---- */
 const img=s=>new Promise(ok=>{if(!s)return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=s});
 async function hoja(r){
-  const S=2.2,W=Math.round(892*S),H=Math.round(1262*S),c=document.createElement('canvas');c.width=W;c.height=H;
-  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.scale(S,S);x.textBaseline='alphabetic';
-  const F='Helvetica, Arial, "Thonburi", sans-serif', font=(px,st='')=>{x.font=`${st} ${px}px ${F}`};
-  const wrap=(t,w)=>{const o=[];let l='';for(const p of String(t).split(/\s+/)){const n=l?l+' '+p:p;if(x.measureText(n).width>w&&l){o.push(l);l=p}else l=n}if(l)o.push(l);return o};
-  x.fillStyle='#000';
-  /* izquierda: contrato */
-  font(24);x.fillText('Model Release',45,82);
-  font(11.3);let y=104;for(const p of LEGAL){for(const l of wrap(p,400)){x.fillText(l,45,y);y+=13.45}y+=13.45}
+  const S=1.55,W=Math.round(1280*S),H=Math.round(1810*S),c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.scale(S,S);x.textBaseline='alphabetic';x.fillStyle='#000';
+  const SA='Helvetica, Arial, "Thonburi", sans-serif',SE='"Times New Roman", Times, "Thonburi", serif',M=r.clase==='model',B=await blob(r.id);
+  /* texto con trozos en negrita: runs = [[texto, fuente], ...] */
+  const flow=(runs,X,y,w,lh)=>{let cx=X;for(const[t,f]of runs){x.font=f;const sp=x.measureText(' ').width;for(const wd of String(t).split(/\s+/).filter(Boolean)){const ww=x.measureText(wd).width;if(cx>X&&cx+ww>X+w){cx=X;y+=lh}x.fillText(wd,cx,y);cx+=ww+sp}}return y+lh};
+  /* izquierda */
+  x.font='bold 34px '+SA;x.fillText(M?'MODEL RELEASE':'PROPERTY RELEASE',22,110);
+  const fs='16.6px '+SE,fb='bold 16.5px '+SA;let y=141;
+  for(const p of LEGAL[r.clase].en){y=typeof p==='string'?flow([[p,fs]],22,y,592,19):p.b?flow([[p.b,fb]],22,y,592,20.5):flow([[p[0],fb],[p[1],fs]],22,y,592,19);y+=19}
+  x.strokeStyle='#777';x.lineWidth=2;x.beginPath();x.moveTo(22,1594);x.lineTo(614,1594);x.stroke();
+  y=flow([['Getty Images','bold 16px '+SA],['195 Broadway, 10th Floor New York, NY 10007 (646) 613-4000 privacy@gettyimages.com | https://www.gettyimages.com/company/privacy-policy','16px '+SA]],22,1622,592,21);
+  x.font='16px '+SA;x.fillText((M?'MODEL':'PROPERTY')+' RELEASE-English-March 2026',22,y);
   /* derecha */
-  const X=491,RW=357;y=82;font(24);for(const l of wrap(r.m.name||'',RW)){x.fillText(l,X,y);y+=27}
-  y+=11-27+27-16;const py=y;x.fillStyle='#cccccc';x.beginPath();x.roundRect(X,py,RW,218,7);x.fill();
-  const ph=await img(r.m.photo);if(ph){const k=Math.min(RW/ph.width,212/ph.height),w=ph.width*k,h=ph.height*k;x.drawImage(ph,X+(RW-w)/2,py+3+(212-h)/2,w,h)}
-  x.fillStyle='#000';y=py+218+27;
-  const h3=t=>{font(13,'bold');x.fillText(t,X,y);y+=16.5}, ln=(t,ind=0)=>{font(13);for(const l of wrap(t,RW-ind)){x.fillText(l,X+ind,y);y+=16.5}},
-   it=t=>{font(11,'italic');x.fillStyle='#333';for(const l of wrap(t,RW-16)){x.fillText(l,X+8,y);y+=13}x.fillStyle='#000'};
-  const sg=async s=>{font(13);x.fillText('Signature:',X,y);x.strokeStyle='#777';x.lineWidth=1.2;x.strokeRect(X+65,y-10,RW-65,36);
-    const i=await img(s);if(i){const k=Math.min((RW-85)/i.width,30/i.height),w=i.width*k,h=i.height*k;x.drawImage(i,X+65+(RW-65-w)/2,y-10+(36-h)/2,w,h)}y+=49.5;
-    ln('Date Signed (m/d/y): '+mdy(r.date));y+=6};
-  h3('Photographer/Filmmaker and Shoot Information');ln('Name: '+(r.ph.name||cfg.get('phname','')));await sg(cfg.get('phsig',''));y-=6;
-  ln('Shoot Date (m/d/y): '+mdy(r.shoot.date));ln('Shoot Location: '+r.shoot.location);ln('Shoot Name/Ref: '+r.shoot.ref);y+=6;
-  h3('Model Information');ln('Name: '+r.m.name);ln('Date of Birth (m/d/y): '+mdy(r.m.dob));ln('Gender: '+r.m.gender);
-  ln('Address: '+r.m.addr);if(r.m.city)ln(r.m.city,57);if(r.m.country)ln(r.m.country,57);ln('Phone: '+r.m.phone);ln('Email: '+r.m.email);
-  const ey=y-11;font(11,'italic');const il=wrap('Ethnicity information is requested for descriptive purposes only, and serves as a means of providing more accuracy in assigning search words.',RW-16);
-  x.fillStyle='#cccccc';x.beginPath();x.roundRect(X,ey,RW,22+il.length*13+22,7);x.fill();x.fillStyle='#000';
-  y=ey+17;font(13,'bold');x.fillText('Optional Ethnicity Information',X+8,y);y+=15;it(il.join(' '));y+=3;font(13);x.fillText('Ethnicity: '+r.m.eth,X+8,y);y+=30;
-  if(edad(r)<18){h3('Parent/Guardian Information');ln('Name: '+r.par.name);await sg(r.par.sig)}else await sg(r.m.sig);
-  if(r.w.name||r.w.sig){y+=4;h3('Witness Information');it('All persons signing and witnessing must be of legal age and capacity in the area in which this Release is signed. A person cannot witness their own release.');y+=3;ln('Name: '+r.w.name);await sg(r.w.sig)}
-  font(11);x.fillStyle='#888';let fy=1165;for(const l of ['Standard English (American) Release','The signatures on this release were captured digitally on a mobile device.','Release ID: '+String(r.num).padStart(5,'0')]){x.fillText(l,X,fy);fy+=13}
+  const X=657,RW=593,f17='17px '+SA,b17='bold 17px '+SA;
+  y=flow([[M?r.m.name:r.p.desc,'34px '+SA]],X,110,RW,42)-42;
+  const py=y+20;x.fillStyle='#c9c9c9';x.beginPath();x.roundRect(X,py,RW,380,14);x.fill();
+  const ph=await img(B.photo);if(ph){const k=Math.min((RW-20)/ph.width,360/ph.height),w=ph.width*k,h=ph.height*k;x.drawImage(ph,X+(RW-w)/2,py+10+(360-h)/2,w,h)}
+  x.fillStyle='#000';y=py+380+40;
+  const Hd=t=>{y=flow([[t,b17]],X,y,RW,21.5)}, L=(a,b)=>{y=flow([[a+' '+(b||''),f17]],X,y,RW,21.5)};
+  const D=(a,iso)=>{const[yy,mm,dd]=(iso||'--').split('-');y=flow([[a+' Month',f17],[mm||'',b17],['| Day',f17],[dd||'',b17],['| Year',f17],[yy||'',b17]],X,y,RW,21.5)};
+  const Sg=async s=>{y+=12;x.font=f17;x.fillText('Signature:',X,y);x.strokeStyle='#bbb';x.lineWidth=2;x.strokeRect(X+104,y-12,RW-104,52);
+    const i=await img(s);if(i){const k=Math.min((RW-140)/i.width,44/i.height),w=i.width*k,h=i.height*k;x.drawImage(i,X+104+(RW-104-w)/2,y-12+(52-h)/2,w,h)}y+=75;D('Date Signed:',r.date)};
+  Hd('Creator / Shoot Information');L('Full Legal Name (print):',ls.get('rel.phname',''));await Sg(ls.get('rel.phsig',''));
+  D('Shoot Date:',r.shoot.date);L('Shoot Country:',r.shoot.country);L('Shoot State/Province:',r.shoot.state);L('Shoot Description/Ref. (if applicable):',r.shoot.ref);y+=22;
+  if(M){
+    Hd('Model Information');L('Full Legal Name (print):',r.m.name);D('Date of Birth:',r.m.dob);if(edad(r)<18)L('Parent / Guardian Full Legal Name (print):',r.m.guard);y+=22;
+    Hd('Model (or Guardian*) Contact Information');L('Residence Address:',r.m.addr);L('Town/City: ',r.m.city);L('State/Province:',r.m.state);L('Zip/Postal Code:',r.m.zip);L('Country: ',r.m.country);L('Phone:',r.m.phone);L('Email:',r.m.email);y+=22;
+    Hd('Voluntary information to be completed by Model:');L('Sex / Gender identity:',r.m.gender);L('Race / Ethnicity:',r.m.eth);await Sg(B.sig);
+  }else{
+    Hd('Property Information');x.fillStyle='#888';y=flow([['Describe Property covered by release including address if real estate or, if intellectual property, details of any registration / other description.','italic 17px '+SA]],X,y,RW,21.5);x.fillStyle='#000';
+    L('Description:',r.p.desc);L('Address:',r.p.addr);L('Town/City: ',r.p.city);L('Zip/Postal Code:',r.p.zip);L('Country: ',r.p.country);y+=22;
+    Hd('Ownership Information (check one box as applicable)');
+    for(const w of OWN){x.lineWidth=1.5;x.strokeStyle='#000';x.beginPath();x.roundRect(X+2,y-12,12,12,2);r.p.own===w[0]?x.fill():x.stroke();x.font=f17;x.fillText(w[1],X+22,y);y+=21.5}
+    L('Individual or Employee Full Legal Name (print):',r.p.signer);await Sg(B.sig);L('Phone:',r.p.phone);L('Email:',r.p.email);
+  }
+  x.fillStyle='#8a8a8a';x.font='20px '+SA;x.fillText('Enhanced Standard English '+(M?'Model':'Property')+' Release',X,1625);
+  x.font='16px '+SA;x.fillText('The signatures on this release were captured digitally on a mobile device.',X,1650);
+  x.font='20px '+SA;x.fillText('Sequence Number: '+n5(r.num),X,1678);x.fillText('Unique ID: '+r.id.replace(/^rel_/,'').toUpperCase(),X,1704);
   return c;
 }
 function aPdf(jpg,w,h){
   const e=new TextEncoder(),ch=[],off=[];let n=0;const add=d=>{const u=typeof d==='string'?e.encode(d):d;ch.push(u);n+=u.length};
   const obj=(i,s,bin)=>{off[i]=n;add(`${i} 0 obj\n${s}\n`);if(bin){add('stream\n');add(bin);add('\nendstream\n')}add('endobj\n')};
-  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  add('%PDF-1.4\n');
   obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
   obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
   obj(4,`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`,jpg);
@@ -239,21 +344,20 @@ function aPdf(jpg,w,h){
   add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
   return new Blob(ch,{type:'application/pdf'});
 }
-async function pdf(r,jpg){
-  const f=falta(r);if(f.length&&!confirmar('Falta: '+f.join(', ')+'.'))return;
-  const c=await hoja(r),b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)),j=new Uint8Array(await b.arrayBuffer());
+async function salida(r,jpg){
+  const c=await hoja(r),b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));
   const lim=s=>String(s||'').replace(/[^A-Za-z0-9 _-]/g,'').trim();
-  const nom=`MR${(r.shoot.date||hoy()).replace(/-/g,'')}-${lim(r.shoot.ref)||'shoot'}-${String(r.num).padStart(5,'0')}-${lim(r.m.name)||'model'}.pdf`;
-  if(jpg)return compartir(new File([b],nom.replace(/pdf$/,'jpg'),{type:'image/jpeg'}));
-  compartir(new File([aPdf(j,c.width,c.height)],nom,{type:'application/pdf'}));
+  const nom=`${r.clase==='model'?'MR':'PR'}${(r.shoot.date||hoy()).replace(/-/g,'')}-${lim(r.shoot.ref)||'shoot'}-${n5(r.num)}-${lim(titulo(r))||'release'}`;
+  if(jpg)return compartir(new File([b],nom+'.jpg',{type:'image/jpeg'}));
+  compartir(new File([aPdf(new Uint8Array(await b.arrayBuffer()),c.width,c.height)],nom+'.pdf',{type:'application/pdf'}));
 }
-function confirmar(){return true} /* el aviso de lo que falta ya sale en la lista; no se bloquea el PDF */
 async function compartir(f){
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();
 }
-window._t={hoja,nuevo,duplicar,guardar,todos};
-abrir().then(lista);
+window._t={hoja,nuevo,duplicar,guardar,putBlob,sync,lista,store:()=>store};
+abrir().then(()=>{lista();sync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

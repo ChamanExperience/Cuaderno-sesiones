@@ -185,6 +185,7 @@ section{display:flex;flex-direction:column;gap:12px}
       <div><div class="eyebrow">Stock · shooting scripts</div><h1>Sessions</h1></div>
       <button class="primary" id="btnNew">+ New session</button>
       <a class="ghost" href="org.html" style="text-decoration:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:inherit;font-weight:600">Planning</a>
+      <a class="ghost" href="release.html" style="text-decoration:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:inherit;font-weight:600">Releases</a>
     </div>
     <div class="row" style="margin:14px 0 4px;justify-content:space-between">
       <label class="sw"><input type="checkbox" id="showArch"> Show archived</label>
@@ -295,7 +296,7 @@ async function sync(){
     const orgRem=j.sesiones.filter(x=>x&&x.tipo==="org");
     if(JSON.stringify(orgRem)!==JSON.stringify(ORGS)){ORGS=orgRem;ls.set("cuaderno.org",ORGS);changed=true}
     for(const s of j.sesiones){
-      if(s&&s.tipo==="org")continue;   // organización de sesiones (org.html): no es una sesión del Cuaderno
+      if(s&&(s.tipo==="org"||s.tipo==="rel"))continue;   // organización de sesiones (org.html): no es una sesión del Cuaderno
       const mine=store[s.id];
       if(pending.has(s.id))continue;
       if(!mine||(s.actualizada||"")>(mine.actualizada||"")){store[s.id]=normalize(s);changed=true}
@@ -332,7 +333,7 @@ function progreso(s){
 
 function renderList(){
   const arch=$("#showArch").checked;
-  const rows=Object.values(store).filter(s=>s.tipo!=="org"&&!!s.archivada===arch).sort((a,b)=>(a.fecha||"9999").localeCompare(b.fecha||"9999"));
+  const rows=Object.values(store).filter(s=>!s.tipo&&!!s.archivada===arch).sort((a,b)=>(a.fecha||"9999").localeCompare(b.fecha||"9999"));
   const el=$("#list");
   if(!rows.length){el.innerHTML=`<div class="empty card">${arch?"No archived sessions.":"No sessions yet. Tap <b>+ New session</b>."}</div>`+(arch?"":orgSueltas());return}
   el.innerHTML=rows.map(s=>{
@@ -355,7 +356,7 @@ function renderList(){
 
 const hoyISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 /* Días organizados por ella que aún no tienen sesión (guion) en el Cuaderno */
-function orgSueltas(){const con=new Set(Object.values(store).filter(s=>s.tipo!=="org"&&!s.archivada).map(s=>s.fecha));
+function orgSueltas(){const con=new Set(Object.values(store).filter(s=>!s.tipo&&!s.archivada).map(s=>s.fecha));
   return ORGS.filter(o=>!o.archivada&&o.fecha&&o.fecha>=hoyISO()&&!con.has(o.fecha)).sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(o=>{const f=orgFalta(o);
     return `<a class="card sess" href="org.html" style="text-decoration:none;color:inherit"><span class="n">${esc(o.fecha)} · ${esc(o.lugar||"no location")}</span>
       <span class="meta"><span>${esc((o.modelos||[]).map(m=>m.apodo||m.nombre).join(", "))}</span></span>
