@@ -24,8 +24,8 @@ button.s{padding:7px 10px;font-size:14px}
 .card b{font-size:17px}
 .mut{color:var(--mut);font-size:14px}
 .bad{color:var(--bad)}
-.card.ok{border-color:#16a34a;border-left:6px solid #16a34a;background:rgba(22,163,74,.13)}
-.okt{color:#15803d;font-weight:700}
+.card.ok{border:2px solid #15803d;background:#b7ebc6}
+.okt{display:inline-block;background:#15803d;color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;margin-top:4px}
 label{display:block;margin:10px 0 0;font-size:14px;font-weight:600}
 label small{display:block;font-weight:400;color:var(--mut);font-size:14px}
 input,select{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--fg);margin-top:4px;min-width:0}
@@ -238,7 +238,7 @@ function lista(){
   <div class="row" style="margin-top:10px"><span class="mut">Ordenar:</span><select id="or" style="width:auto;margin:0;flex:1">${[['fd','Fecha · más reciente primero'],['fa','Fecha · más antigua primero'],['sa','Sesión · A → Z'],['sd','Sesión · Z → A']].map(w=>`<option value="${w[0]}" ${o===w[0]?'selected':''}>${w[1]}</option>`).join('')}</select></div>
   ${a.map(r=>{const f=falta(r),k=(r.shoot.date||'')+' · '+(r.shoot.ref||'sin sesión'),h=k!==g?`<h2>${esc(k)}</h2>`:'';g=k;return h+`<div class="card ${f.length?'':'ok'}"><b>${esc(titulo(r))}</b>
    <div class="mut">${r.clase==='model'?'Model':'Property'} · #${n5(r.num)}</div>
-   <div class="mut ${f.length?'bad':'okt'}">${f.length?'Falta: '+f.join(', '):'✓ Completo'}</div>
+   <div class="mut ${f.length?'bad':'okt'}">${f.length?'Falta: '+f.join(', '):'✓ COMPLETO'}</div>
    <div class="row" style="margin-top:8px"><button class="s" data-a="e" data-i="${r.id}">Abrir</button><button class="s" data-a="d" data-i="${r.id}">Duplicar</button><button class="s" data-a="p" data-i="${r.id}">PDF</button><button class="s" data-a="j" data-i="${r.id}">JPG</button></div></div>`}).join('')||'<p class="mut">Aún no hay ninguno.</p>'}`;
   const mk=t=>{const r=nuevo(t,a[0]);guardar(r);editar(r)};
   $('#bM').onclick=()=>mk('model');$('#bP').onclick=()=>mk('property');$('#bF').onclick=ajustes;$('#or').onchange=e=>{ls.set('rel.orden',e.target.value);lista()};
