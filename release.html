@@ -25,6 +25,12 @@ button.s{padding:7px 10px;font-size:14px}
 .mut{color:var(--mut);font-size:14px}
 .bad{color:var(--bad)}
 .card.ok{border:2px solid #15803d;background:#b7ebc6}
+.card.cm{border-left:7px solid #1e3a8a}.card.cp{border-left:7px solid #c2410c}
+.tp{display:inline-block;color:#fff;font-weight:700;font-size:12px;letter-spacing:.05em;border-radius:6px;padding:2px 8px;margin-right:6px;vertical-align:2px}
+.tp.m{background:#1e3a8a}.tp.p{background:#c2410c}
+.gh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:24px 0 8px;padding-top:12px;border-top:2px solid var(--line)}
+.gh h2{margin:0;flex:1;min-width:150px}
+button.env{background:#15803d;border-color:#15803d;color:#fff;font-weight:700;padding:7px 12px;font-size:14px}
 .okt{display:inline-block;background:#15803d;color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;margin-top:4px}
 label{display:block;margin:10px 0 0;font-size:14px;font-weight:600}
 label small{display:block;font-weight:400;color:var(--mut);font-size:14px}
@@ -231,15 +237,22 @@ const titulo=r=>r.clase==='model'?(r.m.name||'(sin nombre)'):(r.p.desc||'(propie
 let vista='lista';
 function lista(){
   vista='lista';const o=ls.get('rel.orden','fd'),d=o[1]==='a'?1:-1,fe=r=>r.shoot.date||'',se=r=>(r.shoot.ref||'').toLowerCase();
-  const a=vivos().sort((x,y)=>d*((o[0]==='s'?se(x).localeCompare(se(y))||fe(x).localeCompare(fe(y)):fe(x).localeCompare(fe(y))||se(x).localeCompare(se(y)))||(x.num||0)-(y.num||0)));let g=null;
+  const a=vivos().sort((x,y)=>d*((o[0]==='s'?se(x).localeCompare(se(y))||fe(x).localeCompare(fe(y)):fe(x).localeCompare(fe(y))||se(x).localeCompare(se(y)))||(x.num||0)-(y.num||0)));
+  /* grupos por sesión (fecha · referencia); dentro de cada uno, los completos arriba */
+  const gs=[];for(const r of a){const k=(r.shoot.date||'')+' · '+(r.shoot.ref||'sin sesión');let G=gs.find(x=>x.k===k);if(!G)gs.push(G={k,rs:[]});G.rs.push(r)}
+  for(const G of gs){G.ok=G.rs.filter(r=>!falta(r).length);G.rs=[...G.ok,...G.rs.filter(r=>falta(r).length)]}
   $('#app').innerHTML=`<div class="row" style="margin-top:10px"><a class="b" href="index.html" style="padding:7px 10px;font-size:14px">‹ Cuaderno</a><span style="flex:1"></span><span class="mut" id="st">${esc(estado)}</span></div>
   <h1>Releases</h1>
   <div class="row"><button class="p" id="bM">+ Model</button><button class="p" id="bP">+ Property</button><button id="bF">Mis datos y firma</button></div>
   <div class="row" style="margin-top:10px"><span class="mut">Ordenar:</span><select id="or" style="width:auto;margin:0;flex:1">${[['fd','Fecha · más reciente primero'],['fa','Fecha · más antigua primero'],['sa','Sesión · A → Z'],['sd','Sesión · Z → A']].map(w=>`<option value="${w[0]}" ${o===w[0]?'selected':''}>${w[1]}</option>`).join('')}</select></div>
-  ${a.map(r=>{const f=falta(r),k=(r.shoot.date||'')+' · '+(r.shoot.ref||'sin sesión'),h=k!==g?`<h2>${esc(k)}</h2>`:'';g=k;return h+`<div class="card ${f.length?'':'ok'}"><b>${esc(titulo(r))}</b>
-   <div class="mut">${r.clase==='model'?'Model':'Property'} · #${n5(r.num)}</div>
+  ${gs.map((G,gi)=>`<div class="gh"><h2>${esc(G.k)}<br><span style="text-transform:none;letter-spacing:0">${G.ok.length} de ${G.rs.length} completos</span></h2>${G.ok.length?`<button class="env" data-g="${gi}">Enviar completos (${G.ok.length})</button>`:''}</div>`+G.rs.map(r=>{const f=falta(r),M=r.clase==='model';return `<div class="card ${M?'cm':'cp'} ${f.length?'':'ok'}"><span class="tp ${M?'m':'p'}">${M?'MODEL':'PROPERTY'}</span><b>${esc(titulo(r))}</b>
+   <div class="mut">#${n5(r.num)}</div>
    <div class="mut ${f.length?'bad':'okt'}">${f.length?'Falta: '+f.join(', '):'✓ COMPLETO'}</div>
-   <div class="row" style="margin-top:8px"><button class="s" data-a="e" data-i="${r.id}">Abrir</button><button class="s" data-a="d" data-i="${r.id}">Duplicar</button><button class="s" data-a="p" data-i="${r.id}">PDF</button><button class="s" data-a="j" data-i="${r.id}">JPG</button></div></div>`}).join('')||'<p class="mut">Aún no hay ninguno.</p>'}`;
+   <div class="row" style="margin-top:8px"><button class="s" data-a="e" data-i="${r.id}">Abrir</button><button class="s" data-a="d" data-i="${r.id}">Duplicar</button><button class="s" data-a="p" data-i="${r.id}">PDF</button><button class="s" data-a="j" data-i="${r.id}">JPG</button></div></div>`}).join('')).join('')||'<p class="mut">Aún no hay ninguno.</p>'}`;
+  /* Enviar los completos de una sesión: primero se preparan los PDF y un segundo toque abre el menú de compartir (correo, Drive, Archivos…) */
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{const G=gs[b.dataset.g];b.disabled=true;const fs=[];
+    for(const r of G.ok){b.textContent=`Preparando ${fs.length+1} de ${G.ok.length}…`;fs.push(await archivo(r,false))}
+    b.disabled=false;b.textContent=`Toca para enviar ${fs.length} PDF`;b.onclick=()=>compartirVarios(fs)});
   const mk=t=>{const r=nuevo(t,a[0]);guardar(r);editar(r)};
   $('#bM').onclick=()=>mk('model');$('#bP').onclick=()=>mk('property');$('#bF').onclick=ajustes;$('#or').onchange=e=>{ls.set('rel.orden',e.target.value);lista()};
   document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const r=store[b.dataset.i],k=b.dataset.a;
@@ -376,12 +389,17 @@ function aPdf(jpg,w,h){
   add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
   return new Blob(ch,{type:'application/pdf'});
 }
-async function salida(r,jpg){
+async function archivo(r,jpg){
   const c=await hoja(r),b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));
   const lim=s=>String(s||'').replace(/[^A-Za-z0-9 _-]/g,'').trim();
   const nom=`${r.clase==='model'?'MR':'PR'}${(r.shoot.date||hoy()).replace(/-/g,'')}-${lim(r.shoot.ref)||'shoot'}-${n5(r.num)}-${lim(titulo(r))||'release'}`;
-  if(jpg)return compartir(new File([b],nom+'.jpg',{type:'image/jpeg'}));
-  compartir(new File([aPdf(new Uint8Array(await b.arrayBuffer()),c.width,c.height)],nom+'.pdf',{type:'application/pdf'}));
+  if(jpg)return new File([b],nom+'.jpg',{type:'image/jpeg'});
+  return new File([aPdf(new Uint8Array(await b.arrayBuffer()),c.width,c.height)],nom+'.pdf',{type:'application/pdf'});
+}
+async function salida(r,jpg){compartir(await archivo(r,jpg))}
+async function compartirVarios(fs){
+  try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});return}}catch(e){if(e&&e.name==='AbortError')return}
+  for(const f of fs){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,400))}
 }
 async function compartir(f){
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
