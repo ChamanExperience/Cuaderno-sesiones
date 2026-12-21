@@ -24,6 +24,8 @@ button.s{padding:7px 10px;font-size:14px}
 .card b{font-size:17px}
 .mut{color:var(--mut);font-size:14px}
 .bad{color:var(--bad)}
+.card.ok{border-color:#16a34a;border-left:6px solid #16a34a;background:rgba(22,163,74,.13)}
+.okt{color:#15803d;font-weight:700}
 label{display:block;margin:10px 0 0;font-size:14px;font-weight:600}
 label small{display:block;font-weight:400;color:var(--mut);font-size:14px}
 input,select{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--fg);margin-top:4px;min-width:0}
@@ -228,16 +230,18 @@ const titulo=r=>r.clase==='model'?(r.m.name||'(sin nombre)'):(r.p.desc||'(propie
 /* ---- lista ---- */
 let vista='lista';
 function lista(){
-  vista='lista';const a=vivos();let g=null;
+  vista='lista';const o=ls.get('rel.orden','fd'),d=o[1]==='a'?1:-1,fe=r=>r.shoot.date||'',se=r=>(r.shoot.ref||'').toLowerCase();
+  const a=vivos().sort((x,y)=>d*((o[0]==='s'?se(x).localeCompare(se(y))||fe(x).localeCompare(fe(y)):fe(x).localeCompare(fe(y))||se(x).localeCompare(se(y)))||(x.num||0)-(y.num||0)));let g=null;
   $('#app').innerHTML=`<div class="row" style="margin-top:10px"><a class="b" href="index.html" style="padding:7px 10px;font-size:14px">‹ Cuaderno</a><span style="flex:1"></span><span class="mut" id="st">${esc(estado)}</span></div>
   <h1>Releases</h1>
   <div class="row"><button class="p" id="bM">+ Model</button><button class="p" id="bP">+ Property</button><button id="bF">Mis datos y firma</button></div>
-  ${a.map(r=>{const f=falta(r),k=(r.shoot.date||'')+' · '+(r.shoot.ref||'sin sesión'),h=k!==g?`<h2>${esc(k)}</h2>`:'';g=k;return h+`<div class="card"><b>${esc(titulo(r))}</b>
+  <div class="row" style="margin-top:10px"><span class="mut">Ordenar:</span><select id="or" style="width:auto;margin:0;flex:1">${[['fd','Fecha · más reciente primero'],['fa','Fecha · más antigua primero'],['sa','Sesión · A → Z'],['sd','Sesión · Z → A']].map(w=>`<option value="${w[0]}" ${o===w[0]?'selected':''}>${w[1]}</option>`).join('')}</select></div>
+  ${a.map(r=>{const f=falta(r),k=(r.shoot.date||'')+' · '+(r.shoot.ref||'sin sesión'),h=k!==g?`<h2>${esc(k)}</h2>`:'';g=k;return h+`<div class="card ${f.length?'':'ok'}"><b>${esc(titulo(r))}</b>
    <div class="mut">${r.clase==='model'?'Model':'Property'} · #${n5(r.num)}</div>
-   <div class="mut ${f.length?'bad':''}">${f.length?'Falta: '+f.join(', '):'Completo'}</div>
+   <div class="mut ${f.length?'bad':'okt'}">${f.length?'Falta: '+f.join(', '):'✓ Completo'}</div>
    <div class="row" style="margin-top:8px"><button class="s" data-a="e" data-i="${r.id}">Abrir</button><button class="s" data-a="d" data-i="${r.id}">Duplicar</button><button class="s" data-a="p" data-i="${r.id}">PDF</button><button class="s" data-a="j" data-i="${r.id}">JPG</button></div></div>`}).join('')||'<p class="mut">Aún no hay ninguno.</p>'}`;
   const mk=t=>{const r=nuevo(t,a[0]);guardar(r);editar(r)};
-  $('#bM').onclick=()=>mk('model');$('#bP').onclick=()=>mk('property');$('#bF').onclick=ajustes;
+  $('#bM').onclick=()=>mk('model');$('#bP').onclick=()=>mk('property');$('#bF').onclick=ajustes;$('#or').onchange=e=>{ls.set('rel.orden',e.target.value);lista()};
   document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const r=store[b.dataset.i],k=b.dataset.a;
     if(k==='e')editar(r);else if(k==='d'){const n=duplicar(r);guardar(n);editar(n)}else salida(r,k==='j')});
 }
