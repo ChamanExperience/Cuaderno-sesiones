@@ -249,10 +249,10 @@ function lista(){
    <div class="mut">#${n5(r.num)}</div>
    <div class="mut ${f.length?'bad':'okt'}">${f.length?'Falta: '+f.join(', '):'✓ COMPLETO'}</div>
    <div class="row" style="margin-top:8px"><button class="s" data-a="e" data-i="${r.id}">Abrir</button><button class="s" data-a="d" data-i="${r.id}">Duplicar</button><button class="s" data-a="p" data-i="${r.id}">PDF</button><button class="s" data-a="j" data-i="${r.id}">JPG</button></div></div>`}).join('')).join('')||'<p class="mut">Aún no hay ninguno.</p>'}`;
-  /* Enviar los completos de una sesión: primero se preparan los PDF y un segundo toque abre el menú de compartir (correo, Drive, Archivos…) */
+  /* Enviar los completos de una sesión: primero se preparan los JPG y un segundo toque abre el menú de compartir (correo, Drive, Archivos…) */
   document.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{const G=gs[b.dataset.g];b.disabled=true;const fs=[];
-    for(const r of G.ok){b.textContent=`Preparando ${fs.length+1} de ${G.ok.length}…`;fs.push(await archivo(r,false))}
-    b.disabled=false;b.textContent=`Toca para enviar ${fs.length} PDF`;b.onclick=()=>compartirVarios(fs)});
+    for(const r of G.ok){b.textContent=`Preparando ${fs.length+1} de ${G.ok.length}…`;fs.push(await archivo(r,true))}
+    b.disabled=false;b.textContent=`Toca para enviar ${fs.length} JPG`;b.onclick=()=>compartirVarios(fs)});
   const mk=t=>{const r=nuevo(t,a[0]);guardar(r);editar(r)};
   $('#bM').onclick=()=>mk('model');$('#bP').onclick=()=>mk('property');$('#bF').onclick=ajustes;$('#or').onchange=e=>{ls.set('rel.orden',e.target.value);lista()};
   document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const r=store[b.dataset.i],k=b.dataset.a;
