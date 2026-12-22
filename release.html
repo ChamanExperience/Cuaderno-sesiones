@@ -336,45 +336,79 @@ function firmar(titulo,cb){
 }
 /* ---- hoja A4: se dibuja en un lienzo con la misma disposición que el Enhanced de Easy Release y se guarda como JPG o como PDF ---- */
 const img=s=>new Promise(ok=>{if(!s)return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=s});
+/* Texto legal de la hoja exportada, línea a línea, tal cual lo imprime Easy Release (mismos saltos de línea y mismas erratas de espacios). */
+const ER={model:[
+"For Consideration acknowledged as received, and by signing this Model Release,","I give the Creator and Assigns my permission to license and use the Content in any","Media for any purpose (except pornographic or defamatory purposes) including","marketing or promotion of any product or service globally, in any industry /","sector.I further agree that the Content may be: combined with other images, text,","graphics, film, audio, or audio-visual works; cropped, altered or modified; used to","develop and improve machine learning models, AI, and other technologies.","",
+"I accept that Biometric Data derived from the Content may be used by the Creator and","Assigns for the purposes above (except for the purpose of unique identification) and I","voluntarily and knowingly waive any statutory right or prohibition relating to my","Biometric Data.","",
+"I acknowledge and agree that except to the extent otherwise required by applicable","law:I have no rights to the Content; I have no further right to additional payment or","other compensation; I will make no further claim for any reason to the Creator or","Assigns; this Model Release is binding upon my heirs and my assigns.","",
+"I agree that this Model Release is irrevocable (except as indicated below), worldwide","and perpetual, where consistent with applicable law, and governed by the laws","(excluding the law of conflicts) of the state / country from the following list that is","nearest to my address:New York (USA), Alberta (CAN), London (UK),","Sydney (AUS).","",
+"I understand the name and contact information I provide will not be made publicly","available, unless otherwise agreed, but may be used where necessary (e.g., to defend","claims in court).I agree that the Content may be made publicly available worldwide","and may be transferred to countries with different data protection / privacy laws where","it may be stored, accessed, and used, under the privacy policies of the Creator","and Assigns.","",
+{b:"Descriptive text and keywords may be published and used in"},{b:"licensing, including Special Category Data.I understand that, to"},{b:"the extent certain data privacy laws apply to me, I may withdraw"},{b:"my consent for use of Special Category Data at any time by"},{b:"contacting the Creator or Assigns who are licensing the Content"},{b:"(unless such data has otherwise been used or made public with"},{b:"my permission)."},"",
+"The Creator and their immediate Assigns are data controllers and I acknowledge that","their contact information was provided to me and I know how to contact them for data","privacy queries.","",
+"I represent and warrant that I am at least 18 years of age and have the full legal","capacity to execute this Model Release.","",
+{h:"Duration of storage:",t:" I agree that, subject to applicable data protection laws, the"},"Creator and Assigns may store the Content, this Model Release, and associated data,","including Biometric Data, for as long as necessary to fulfill the purposes described in","this Model Release.","",
+{h:"Definitions:",t:" \u201cAssigns\u201d means a person, company or entity to whom Creator may"},"assign or license rights under this release as well as the licensees of any such person,","company or entity.\u201cBiometric Data\u201d means personal data derived from the Content","that represents (numerically, geometrically, or otherwise) a natural person\u2019s physical,","physiological or behavioral features or characteristics.\u201cConsideration\u201d means $1 or","something else of value I have received in exchange for the rights granted by me in","this Model Release.\u201cContent\u201d means all photographs, film, audio, or other recording,","still or moving, taken of me as part of the Shoot and all associated parts including any","descriptive text, keywords or other metadata.\u201cCreator\u201d means the photographer,","filmmaker, illustrator and / or copyright owner specified in this release.\u201cMedia\u201d","means all media including digital, electronic, print, television, film, or recording","session.\u201cSpecial Category Data\u201d is the following personal data associated with or","provided by me: race / ethnicity, Biometric Data, health, sexual orientation, political","opinions, union membership, religious or philosophical beliefs."
+],property:[
+"As owner or authorized representative of the Property and by signing this Property","Release, I give the Creator and Assigns my permission to license and use the Content","in any Media for any purpose (except pornographic or defamatory purposes) including","marketing or promotion of any product or service globally, in any industry /","sector.I further agree that the Content may be: combined with other images, text,","graphics, film, audio, or audio-visual works; cropped, altered or modified; used to","develop and improve machine learning models, AI, and other technologies.","",
+"I agree that I have received Consideration for the rights granted in this release.I","acknowledge and agree that except to the extent otherwise required by applicable","law:I have no rights to the Content; I have no further right to additional payment or","other compensation; I will make no further claim for any reason to the Creator or","Assigns; this Property Release is binding upon my heirs, assigns and any person","claiming an interest in the Property at any time.","",
+"I agree that this Property Release is irrevocable, worldwide and perpetual, where","consistent with applicable law, and governed by the laws (excluding the law of","conflicts) of the state / country from the following list that is nearest to my","address:New York (USA), Alberta (CAN), London (UK), Sydney (AUS).","",
+"I understand the name and contact information I provide will not be made publicly","available, unless otherwise agreed, but may be used where necessary (e.g., to defend","claims in court).I agree that the Content may be made publicly available worldwide","and may be transferred to countries with different data protection / privacy laws where","it may be stored, accessed, and used, under the privacy policies of the Creator and","Assigns.","",
+"The Creator and their immediate Assigns are data controllers and I acknowledge that","their contact information was provided to me and I know how to contact them for data","privacy queries.","",
+"I represent and warrant that I am at least 18 years of age.I have the full legal capacity","to execute this Property Release and grant the rights herein granted with respect to the","Property, and to bind all persons claiming an interest in the Property at any time.","",
+{h:"Duration of storage:",t:"I agree that, subject to applicable data protection laws, the",dx:5},"Creator and Assigns may store the Content, this Property Release, and associated data,","including my personal data, for as long as necessary to fulfill the purposes described","in this Property Release.","",
+{h:"Definitions:",t:"\u201cAssigns\u201d means a person, company or entity to whom Creator may",dx:5},"assign or license rights under this release as well as the licensees of any such person,","company or entity.\u201cConsideration\u201d means $1 or something else of value I have","received in exchange for the rights granted by me in this Property Release.\u201cContent\u201d","means all photographs, film, audio, or other recording, still or moving, taken of the","Property as part of the Shoot and all associated parts including any descriptive text,","keywords or other metadata.\u201cCreator\u201d means the photographer, filmmaker, illustrator","and/or copyright owner specified in this release.\u201cMedia\u201d means all media including","digital, electronic, print, television, film, or recording session.\u201cProperty\u201d means the","place and or property (real estate or intellectual property) that is the subject of the","Shoot.\u201cShoot\u201d means the photographic or film session described in this form."
+]};
+/* Hoja exportada: calco del Enhanced de Easy Release. Medidas en píxeles de su JPG de 1272x1800 (tomadas de dos releases reales);
+   los tamaños de letra se ajustan midiendo una línea conocida, para que cada línea ocupe el mismo ancho en cualquier dispositivo. */
 async function hoja(r){
-  const S=1.55,W=Math.round(1280*S),H=Math.round(1810*S),c=document.createElement('canvas');c.width=W;c.height=H;
+  const S=1.5,W=1908,H=2700,c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.scale(S,S);x.textBaseline='alphabetic';x.fillStyle='#000';
-  const SA='Helvetica, Arial, "Thonburi", sans-serif',SE='"Times New Roman", Times, "Thonburi", serif',M=r.clase==='model',B=await blob(r.id);
-  /* texto con trozos en negrita: runs = [[texto, fuente], ...] */
-  const flow=(runs,X,y,w,lh)=>{let cx=X;for(const[t,f]of runs){x.font=f;const sp=x.measureText(' ').width;for(const wd of String(t).split(/\s+/).filter(Boolean)){const ww=x.measureText(wd).width;if(cx>X&&cx+ww>X+w){cx=X;y+=lh}x.fillText(wd,cx,y);cx+=ww+sp}}return y+lh};
+  const SA='-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", Helvetica, Arial, "Thonburi", sans-serif',SE='"Times New Roman", Times, "Thonburi", serif',M=r.clase==='model',B=await blob(r.id);
+  const fit=(peso,fam,t,ancho)=>{let z=17;for(let i=0;i<5;i++){x.font=peso+' '+z.toFixed(3)+'px '+fam;z*=ancho/x.measureText(t).width}return z},F=(peso,tam,fam)=>peso+' '+tam.toFixed(2)+'px '+fam;
+  const fSe=F('normal',fit('normal',SE,ER.model[8],589),SE),fBo=F('bold',fit('bold',SA,ER.model[31].b,541),SA),fTi=F('bold',fit('bold',SA,'MODEL RELEASE',281),SA);
+  const tRe=fit('normal',SA,'Shoot State/Province: Bangkok',259),fRe=F('normal',tRe,SA),fRb=F('bold',fit('bold',SA,'Creator / Shoot Information',245),SA),fIt=F('italic',tRe,SA),fNa=F('normal',tRe*1.86,SA);
+  const tPi=fit('normal',SA,'613-4000 privacy@gettyimages.com | https://www.gettyimages.com/',583),fG=F('normal',fit('normal',SA,'Enhanced Standard English Model Release',435),SA),fGs=F('normal',fit('normal',SA,'The signatures on this release were captured digitally on a mobile',554),SA);
+  const partir=(t,font,w)=>{x.font=font;const out=[];let l='';for(const p of String(t==null?'':t).split(' ')){const n=l===''&&!out.length&&p===''?'':l===''?p:l+' '+p;if(l!==''&&x.measureText(n).width>w){out.push(l);l=p}else l=n}out.push(l);return out};
   /* izquierda */
-  x.font='bold 34px '+SA;x.fillText(M?'MODEL RELEASE':'PROPERTY RELEASE',22,110);
-  const fs='16.6px '+SE,fb='bold 16.5px '+SA;let y=141;
-  for(const p of LEGAL[r.clase].en){y=typeof p==='string'?flow([[p,fs]],22,y,592,19):p.b?flow([[p.b,fb]],22,y,592,20.5):flow([[p[0],fb],[p[1],fs]],22,y,592,19);y+=19}
-  x.strokeStyle='#777';x.lineWidth=2;x.beginPath();x.moveTo(22,1594);x.lineTo(614,1594);x.stroke();
-  y=flow([['Getty Images','bold 16px '+SA],['195 Broadway, 10th Floor New York, NY 10007 (646) 613-4000 privacy@gettyimages.com | https://www.gettyimages.com/company/privacy-policy','16px '+SA]],22,1622,592,21);
-  x.font='16px '+SA;x.fillText((M?'MODEL':'PROPERTY')+' RELEASE-English-March 2026',22,y);
+  x.font=fTi;x.fillText(M?'MODEL RELEASE':'PROPERTY RELEASE',22,110);
+  let y=140.7;
+  for(const l of ER[r.clase]){
+    if(l==='')y+=19;else if(typeof l==='string'){x.font=fSe;x.fillText(l,21,y);y+=19}
+    else if(l.b){x.font=fBo;x.fillText(l.b,21,y);y+=20.4}
+    else{const X0=21+(l.dx||0);x.font=fBo;x.fillText(l.h,X0,y);const w=x.measureText(l.h).width;x.font=fSe;x.fillText(l.t,X0+w,y);y+=19}
+  }
+  x.fillStyle='#8f8f8f';x.fillRect(22,1594,593,2);x.fillStyle='#000';
+  x.font=F('bold',tPi,SA);x.fillText('Getty Images',21,1621.5);const gw=x.measureText('Getty Images').width;x.font=F('normal',tPi,SA);
+  x.fillText(' 195 Broadway, 10th Floor New York, NY 10007 (646)',21+gw,1621.5);x.fillText('613-4000 privacy@gettyimages.com | https://www.gettyimages.com/',21,1642);x.fillText('company/privacy-policy',21,1662);
+  x.fillText((M?'MODEL':'PROPERTY')+' RELEASE-English-March 2026',21,1682.5);
   /* derecha */
-  const X=657,RW=593,f17='17px '+SA,b17='bold 17px '+SA;
-  y=flow([[M?r.m.name:r.p.desc,'34px '+SA]],X,110,RW,42)-42;
-  const py=y+20;x.fillStyle='#c9c9c9';x.beginPath();x.roundRect(X,py,RW,380,14);x.fill();
-  const ph=await img(B.photo);if(ph){const k=Math.min((RW-20)/ph.width,360/ph.height),w=ph.width*k,h=ph.height*k;x.drawImage(ph,X+(RW-w)/2,py+10+(360-h)/2,w,h)}
-  x.fillStyle='#000';y=py+380+40;
-  const Hd=t=>{y=flow([[t,b17]],X,y,RW,21.5)}, L=(a,b)=>{y=flow([[a+' '+(b||''),f17]],X,y,RW,21.5)};
-  const D=(a,iso)=>{const[yy,mm,dd]=(iso||'--').split('-');y=flow([[a+' Month',f17],[mm||'',b17],['| Day',f17],[dd||'',b17],['| Year',f17],[yy||'',b17]],X,y,RW,21.5)};
-  const Sg=async s=>{y+=12;x.font=f17;x.fillText('Signature:',X,y);x.strokeStyle='#bbb';x.lineWidth=2;x.strokeRect(X+104,y-12,RW-104,52);
-    const i=await img(s);if(i){const k=Math.min((RW-140)/i.width,44/i.height),w=i.width*k,h=i.height*k;x.drawImage(i,X+104+(RW-104-w)/2,y-12+(52-h)/2,w,h)}y+=75;D('Date Signed:',r.date)};
+  const X=657,RW=593,P=21.4;
+  let nl=partir(M?r.m.name:r.p.desc,fNa,RW);if(nl.length>2){nl=nl.slice(0,2);nl[1]=nl[1].replace(/.{0,3}$/,'')+'\u2026'}
+  x.font=fNa;nl.forEach((t,i)=>x.fillText(t,X,110+41*i));
+  const py=131+40*(nl.length-1);x.fillStyle='#c7c7c7';x.beginPath();x.roundRect(X,py,RW,380,16);x.fill();
+  const ph=await img(B.photo);if(ph){const k=Math.min((RW-19)/ph.width,360/ph.height),w=ph.width*k,h=ph.height*k;x.drawImage(ph,X+(RW-w)/2,py+10+(360-h)/2,w,h)}
+  x.fillStyle='#000';y=py+380+39;
+  const Hd=t=>{x.font=fRb;x.fillText(t,X,y);y+=P};
+  const L=(a,b)=>{for(const t of partir(a+' '+(b||''),fRe,RW)){x.fillText(t,X,y);y+=P}};
+  const D=(a,iso)=>{const[yy,mm,dd]=(iso||'--').split('-');let cx=X;for(const[t,f]of[[a+' Month ',fRe],[mm||'',fRb],[' | Day ',fRe],[dd||'',fRb],[' | Year ',fRe],[yy||'',fRb]]){x.font=f;x.fillText(t,cx,y);cx+=x.measureText(t).width}y+=P};
+  const Sg=async s=>{const t=y-5.4;x.font=fRe;x.fillText('Signature:',X,y+10.6);x.strokeStyle='#c7c7c7';x.lineWidth=2;x.strokeRect(X+103,t+1,RW-103,50);
+    const i=await img(s);if(i){const k=Math.min((RW-140)/i.width,42/i.height),w=i.width*k,h=i.height*k;x.drawImage(i,X+103+(RW-103-w)/2,t+1+(50-h)/2,w,h)}y+=85.6;D('Date Signed:',r.date)};
   Hd('Creator / Shoot Information');L('Full Legal Name (print):',ls.get('rel.phname',''));await Sg(ls.get('rel.phsig',''));
-  D('Shoot Date:',r.shoot.date);L('Shoot Country:',r.shoot.country);L('Shoot State/Province:',r.shoot.state);L('Shoot Description/Ref. (if applicable):',r.shoot.ref);y+=22;
+  D('Shoot Date:',r.shoot.date);L('Shoot Country:',r.shoot.country);L('Shoot State/Province:',r.shoot.state);L('Shoot Description/Ref. (if applicable):',r.shoot.ref);y+=P;
   if(M){
-    Hd('Model Information');L('Full Legal Name (print):',r.m.name);D('Date of Birth:',r.m.dob);if(edad(r)<18)L('Parent / Guardian Full Legal Name (print):',r.m.guard);y+=22;
-    Hd('Model (or Guardian*) Contact Information');L('Residence Address:',r.m.addr);L('Town/City: ',r.m.city);L('State/Province:',r.m.state);L('Zip/Postal Code:',r.m.zip);L('Country: ',r.m.country);L('Phone:',r.m.phone);L('Email:',r.m.email);y+=22;
+    Hd('Model Information');L('Full Legal Name (print):',r.m.name);D('Date of Birth:',r.m.dob);if(edad(r)<18)L('Parent / Guardian Full Legal Name (print):',r.m.guard);y+=P;
+    Hd('Model (or Guardian*) Contact Information');L('Residence Address:',r.m.addr);L('Town/City: ',r.m.city);L('State/Province:',r.m.state);L('Zip/Postal Code:',r.m.zip);L('Country: ',r.m.country);L('Phone:',r.m.phone);L('Email:',r.m.email);y+=P;
     Hd('Voluntary information to be completed by Model:');L('Sex / Gender identity:',r.m.gender);L('Race / Ethnicity:',r.m.eth);await Sg(B.sig);
   }else{
-    Hd('Property Information');x.fillStyle='#888';y=flow([['Describe Property covered by release including address if real estate or, if intellectual property, details of any registration / other description.','italic 17px '+SA]],X,y,RW,21.5);x.fillStyle='#000';
-    L('Description:',r.p.desc);L('Address:',r.p.addr);L('Town/City: ',r.p.city);L('Zip/Postal Code:',r.p.zip);L('Country: ',r.p.country);y+=22;
+    Hd('Property Information');x.fillStyle='#777';for(const t of partir('Describe Property covered by release including address if real estate or, if intellectual property, details of any registration / other description.',fIt,RW)){x.fillText(t,X,y);y+=20.5}x.fillStyle='#000';
+    L('Description:',r.p.desc);L('Address:',r.p.addr);L('Town/City: ',r.p.city);L('Zip/Postal Code:',r.p.zip);L('Country: ',r.p.country);y+=P;
     Hd('Ownership Information (check one box as applicable)');
-    for(const w of OWN){x.lineWidth=1.5;x.strokeStyle='#000';x.beginPath();x.roundRect(X+2,y-12,12,12,2);r.p.own===w[0]?x.fill():x.stroke();x.font=f17;x.fillText(w[1],X+22,y);y+=21.5}
+    for(const w of OWN){x.lineWidth=1.2;x.strokeStyle='#000';x.beginPath();x.roundRect(X+1.5,y-11.5,10,10,1.5);r.p.own===w[0]?(x.fill(),x.stroke()):x.stroke();x.font=fRe;x.fillText(w[1],X+19,y);y+=P}
     L('Individual or Employee Full Legal Name (print):',r.p.signer);await Sg(B.sig);L('Phone:',r.p.phone);L('Email:',r.p.email);
   }
-  x.fillStyle='#8a8a8a';x.font='20px '+SA;x.fillText('Enhanced Standard English '+(M?'Model':'Property')+' Release',X,1625);
-  x.font='16px '+SA;x.fillText('The signatures on this release were captured digitally on a mobile device.',X,1650);
-  x.font='20px '+SA;x.fillText('Sequence Number: '+n5(r.num),X,1678);x.fillText('Unique ID: '+r.id.replace(/^rel_/,'').toUpperCase(),X,1704);
+  x.fillStyle='#777';x.font=fG;x.fillText('Enhanced Standard English '+(M?'Model':'Property')+' Release',X,1626);
+  y=1648;for(const t of partir('The signatures on this release were captured digitally on a mobile device.',fGs,RW)){x.font=fGs;x.fillText(t,X,y);y+=20}
+  x.font=fG;x.fillText('Sequence Number: '+n5(r.num),X,y+5);x.fillText('Unique ID: '+r.id.replace(/^rel_/,'').toUpperCase(),X,y+31);
   return c;
 }
 function aPdf(jpg,w,h){
