@@ -45,6 +45,18 @@ tr:first-child td{border-top:0}
 </div>
 
 <div class="card">
+  <div class="row"><button class="pri" id="bruj">Brújula en vivo</button><div class="s half" id="rumboAhora"></div></div>
+  <div id="guia" class="s" style="margin-top:6px">Pulsa y mueve el móvil: te dice cuánto girar para mirar a la salida y a la puesta.</div>
+</div>
+
+<div class="card" style="background:#0b0c10;border-color:#262a36;color:#e9e3d2">
+  <div class="row" style="justify-content:space-between"><div class="k" style="color:#9a9585">Sol a las <span id="hSel"></span></div><div class="s" id="pSel" style="color:#c9c3b2"></div></div>
+  <canvas id="cielo" style="display:block;width:100%;touch-action:none"></canvas>
+  <input type="range" id="hora" min="0" max="1439" step="5" aria-label="Hora del día">
+  <div class="s" id="sombra" style="color:#9a9585"></div>
+</div>
+
+<div class="card">
   <label>Lugar</label>
   <div class="row">
     <button class="pri" id="gps">Mi posición (GPS)</button>
@@ -57,11 +69,6 @@ tr:first-child td{border-top:0}
   <div id="msg">Puedes pegar las coordenadas de Google Maps (mantén pulsado un punto del mapa y copia los números).</div>
 </div>
 
-<div class="card">
-  <div class="row"><button class="pri" id="bruj">Brújula en vivo</button><div class="s half" id="rumboAhora"></div></div>
-  <div id="guia" class="s" style="margin-top:6px">Pulsa y mueve el móvil: te dice cuánto girar para mirar a la salida y a la puesta.</div>
-</div>
-
 <div class="grid">
   <div class="card"><div class="k">Sale</div><div class="v" id="tSale">–</div><div class="s" id="aSale"></div></div>
   <div class="card"><div class="k">Se pone</div><div class="v" id="tPone">–</div><div class="s" id="aPone"></div></div>
@@ -70,15 +77,8 @@ tr:first-child td{border-top:0}
 </div>
 
 <div class="card">
-  <div class="k">Cielo visto desde arriba (norte arriba, centro = cénit)</div>
-  <svg id="rosa" viewBox="0 0 320 320" role="img" aria-label="Trayectoria del sol en el cielo"></svg>
-</div>
-
-<div class="card">
-  <div class="row" style="justify-content:space-between"><div class="k">Sol a las <span id="hSel"></span></div><div class="s" id="pSel"></div></div>
-  <input type="range" id="hora" min="0" max="1439" step="5" aria-label="Hora del día">
+  <div class="k">Altura del sol durante el día</div>
   <svg id="alt" viewBox="0 0 320 150" role="img" aria-label="Altura del sol durante el día"></svg>
-  <div class="s" id="sombra"></div>
 </div>
 
 <div class="card">
@@ -118,8 +118,7 @@ function g1(x){return (Math.round(x*10)/10).toFixed(1).replace(".",",")}
 var pts=[],t0=0,azS=null,azP=null,rumboM=null;
 function falta(az){if(az==null)return "no hay";var d=((az-rumboM+540)%360)-180,a=Math.abs(Math.round(d));return a<=3?"JUSTO DELANTE":"gira "+a+"° a la "+(d>0?"derecha":"izquierda")}
 function gira(){
-  var g=$("giro"),p=$("punta"); if(!g||rumboM==null)return;
-  g.setAttribute("transform","rotate("+(-rumboM).toFixed(1)+" 160 160)"); p.setAttribute("opacity",1);
+  if(rumboM==null)return;
   $("rumboAhora").textContent="Apuntas a "+Math.round(rumboM)+"° "+rumbo(rumboM);
   var m=+$("hora").value,q=pts[m];
   $("guia").innerHTML="<b>Salida:</b> "+falta(azS)+"<br><b>Puesta:</b> "+falta(azP)+(q&&q.alt>-0.833?"<br><b>Sol a las "+hm(m)+":</b> "+falta(q.az)+", "+g1(q.alt)+"° de altura":"");
@@ -142,21 +141,44 @@ function calcula(){
   var filas=[["Hora azul (mañana)",azul.sube,h.sube],["Hora dorada (mañana)",h.sube,oro.sube],["Luz dura",oro.sube,oro.baja],["Hora dorada (tarde)",oro.baja,h.baja],["Hora azul (tarde)",h.baja,azul.baja]];
   $("luz").innerHTML=filas.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+(r[1]==null||r[2]==null?"–":hm(r[1])+" – "+hm(r[2]))+"</td></tr>"}).join("");
   azS=h.sube==null?null:en(h.sube).az; azP=h.baja==null?null:en(h.baja).az;
-  rosa(h,en); curva(h); marca(); gira();
+  rosa(h); curva(h); marca(); gira();
 }
-function xy(az,alt){var r=128*(90-Math.max(alt,0))/90;return [160+r*Math.sin(az*R),160-r*Math.cos(az*R)]}
-function rosa(h,en){
-  var s='<g fill="none" stroke="var(--line)">';[128,85.3,42.7].forEach(function(r){s+='<circle cx="160" cy="160" r="'+r+'"/>'});
-  s+='<path d="M160 32V288M32 160H288"/></g>';
-  [["N",160,24],["E",303,165],["S",160,307],["O",17,165]].forEach(function(c){s+='<text class="lab" text-anchor="middle" x="'+c[1]+'" y="'+c[2]+'">'+c[0]+'</text>'});
-  s+='<text class="mut" x="164" y="120">60°</text><text class="mut" x="164" y="78">30°</text>';
-  function rayo(m,col){if(m==null)return;var p=xy(en(m).az,0);s+='<path d="M160 160L'+p[0].toFixed(1)+' '+p[1].toFixed(1)+'" stroke="'+col+'" stroke-width="2" stroke-dasharray="4 4"/>'}
-  rayo(h.sube,"var(--gold)");rayo(h.baja,"var(--acc)");
-  var d="",on=false;for(var m=0;m<=1440;m+=4){var p=pts[m];if(p.alt>=-0.833){var q=xy(p.az,p.alt);d+=(on?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1);on=true}else on=false}
-  s+='<path d="'+d+'" fill="none" stroke="var(--sun)" stroke-width="3" stroke-linecap="round"/>';
-  for(var hh=0;hh<24;hh++){var p2=pts[hh*60];if(p2.alt>1){var q2=xy(p2.az,p2.alt);s+='<circle cx="'+q2[0].toFixed(1)+'" cy="'+q2[1].toFixed(1)+'" r="3" fill="var(--card)" stroke="var(--sun)" stroke-width="1.5"/><text class="mut" text-anchor="middle" x="'+q2[0].toFixed(1)+'" y="'+(q2[1]+(q2[1]<160?14:-7)).toFixed(1)+'">'+hh+'</text>'}}
-  s+='<circle id="pRosa" r="8" fill="var(--sun)" stroke="var(--card)" stroke-width="2"/>';
-  $("rosa").innerHTML='<g id="giro">'+s+'</g><path id="punta" d="M160 2l8 13h-16z" fill="var(--fg)" opacity="0"/>';
+var HH={},vHead=200,vElev=22,brujOn=false;
+function rosa(h){HH=h;dibuja()}
+function dibuja(){
+  var c=$("cielo"); if(!c||!pts.length)return;
+  var w=c.clientWidth||320,hg=Math.round(w*1.0),dpr=window.devicePixelRatio||1;
+  if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(hg*dpr);c.style.height=hg+"px"}
+  var x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,hg);
+  var e=vElev*R,hr=vHead*R,S=w*0.35,cx=w/2,cy=hg*(0.50+0.22*Math.cos(e));
+  function P(az,alt,r){r=r==null?1:r;var E=r*Math.cos(alt*R)*Math.sin(az*R),N=r*Math.cos(alt*R)*Math.cos(az*R),U=r*Math.sin(alt*R);
+    var a=E*Math.cos(hr)-N*Math.sin(hr),b=E*Math.sin(hr)+N*Math.cos(hr),d=b*Math.cos(e)-U*Math.sin(e),f=1/(1+0.2*d);
+    return [cx+S*f*a,cy-S*f*(U*Math.cos(e)+b*Math.sin(e))]}
+  function linea(a,b,col,g){x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.strokeStyle=col;x.lineWidth=g||2;x.stroke()}
+  var q,i,O=P(0,0,0);
+  // suelo
+  x.beginPath();for(i=0;i<=360;i+=4){q=P(i,0);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}
+  x.fillStyle="#171a22";x.fill();x.strokeStyle="#4a4f60";x.lineWidth=1.5;x.stroke();
+  for(i=0;i<360;i+=30)linea(P(i,0,0.94),P(i,0,1),"#5b6072",1);
+  x.font="600 13px -apple-system,system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";
+  [["N",0],["E",90],["S",180],["O",270]].forEach(function(k){q=P(k[1],0,1.13);x.fillStyle=k[0]==="N"?"#ff6b5e":"#c9c3b2";x.fillText(k[0],q[0],q[1])});
+  // hacia donde apunta el móvil
+  q=P(vHead,0,1);x.beginPath();x.arc(q[0],q[1],4,0,7);x.fillStyle="#ffffff";x.fill();linea(O,q,"#3a3f4e",1);
+  // salida y puesta
+  function borde(m,col,txt){if(m==null)return;var p=pts[Math.round(m)],b=P(p.az,0);linea(O,b,col,2.5);x.beginPath();x.arc(b[0],b[1],5,0,7);x.fillStyle=col;x.fill();
+    var l=P(p.az,0,1.2);x.fillStyle=col;x.fillText(txt+" "+hm(m),l[0],l[1]+14)}
+  borde(HH.sube,"#ff9a1f","Sale");borde(HH.baja,"#e2412f","Se pone");
+  // arco del día
+  x.beginPath();var on=false;for(i=0;i<=1440;i+=4){var p=pts[i];if(p.alt>=-0.833){q=P(p.az,Math.max(p.alt,0));on?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);on=true}else on=false}
+  x.strokeStyle="#ffb300";x.lineWidth=3.5;x.lineJoin="round";x.stroke();
+  x.font="600 12px -apple-system,system-ui,sans-serif";x.textAlign="left";
+  for(i=0;i<24;i++){var ph=pts[i*60];if(ph.alt>1){q=P(ph.az,ph.alt);x.beginPath();x.arc(q[0],q[1],3.5,0,7);x.fillStyle="#ffb300";x.fill();x.fillText(i+" h",q[0]+7,q[1]-7)}}
+  // sol a la hora elegida
+  var ps=pts[+$("hora").value];
+  if(ps&&ps.alt>-0.833){var a0=Math.max(ps.alt,0),s=P(ps.az,a0),pie=P(ps.az,0,Math.cos(a0*R));
+    linea(O,pie,"#57c84d",2);linea(pie,s,"#57c84d",2);x.beginPath();x.arc(s[0],s[1],11,0,7);x.fillStyle="#ffe08a";x.fill()}
+  x.textAlign="center";x.fillStyle="#c9c3b2";x.font="14px -apple-system,system-ui,sans-serif";
+  x.fillText("Miras a "+Math.round(vHead)+"° "+rumbo(vHead)+(brujOn?"":" · arrastra para girar"),w/2,16);
 }
 function ay(alt){return 110-alt*100/90}
 function curva(h){
@@ -170,10 +192,10 @@ function marca(){
   var m=+$("hora").value,p=pts[m];if(!p)return;
   $("hSel").textContent=hm(m);
   $("pSel").textContent=p.alt<-0.833?"bajo el horizonte ("+g1(p.alt)+"°)":"dirección "+Math.round(p.az)+"° "+rumbo(p.az)+" · altura "+g1(p.alt)+"°";
-  var q=xy(p.az,p.alt),a=$("pRosa"),b=$("pAlt");
-  if(a){a.setAttribute("cx",q[0]);a.setAttribute("cy",q[1]);a.setAttribute("opacity",p.alt<-0.833?0.25:1)}
+  var b=$("pAlt");
   if(b){b.setAttribute("cx",m*320/1440);b.setAttribute("cy",ay(Math.max(p.alt,-36)))}
   $("sombra").textContent=p.alt>0.5?"Sombra hacia "+Math.round((p.az+180)%360)+"° "+rumbo((p.az+180)%360)+", "+g1(1/Math.tan(p.alt*R))+" veces la altura del objeto":"Sin sombra del sol";
+  dibuja();
 }
 function pinta(){
   $("coord").value=st.lat.toFixed(4)+", "+st.lng.toFixed(4);
@@ -192,6 +214,11 @@ $("menos").addEventListener("click",function(){mueve(-1)});
 $("mas").addEventListener("click",function(){mueve(1)});
 $("hoy").addEventListener("click",function(){$("fecha").value=fechaDe(new Date());calcula()});
 $("hora").addEventListener("input",function(){marca();gira()});
+(function(){var c=$("cielo"),px=null,py=0;
+  c.addEventListener("pointerdown",function(e){px=e.clientX;py=e.clientY;try{c.setPointerCapture(e.pointerId)}catch(_){}});
+  c.addEventListener("pointermove",function(e){if(px==null||brujOn)return;vHead=((vHead-(e.clientX-px)*0.5)%360+360)%360;vElev=Math.max(5,Math.min(90,vElev+(e.clientY-py)*0.3));px=e.clientX;py=e.clientY;dibuja()});
+  c.addEventListener("pointerup",function(){px=null});c.addEventListener("pointercancel",function(){px=null});
+  window.addEventListener("resize",dibuja)})();
 $("zona").addEventListener("change",function(){st.tz=this.value;pinta()});
 $("sitio").addEventListener("change",function(){var s=SITIOS[this.value];if(!s)return;st={lat:s[1],lng:s[2],tz:ZONAS.indexOf(s[3])<0?ZONAS[0]:s[3],nombre:s[0]};this.value="";pinta()});
 $("coord").addEventListener("change",function(){var n=this.value.replace(/[()]/g,"").split(/[,;\s]+/).filter(Boolean).map(Number);
@@ -201,7 +228,10 @@ function oye(e){
   var h=null; if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;
   else if(e.absolute&&e.alpha!=null)h=360-e.alpha;
   if(h==null)return; var ang=(screen.orientation&&screen.orientation.angle)||0;
-  rumboM=((h+ang)%360+360)%360; gira();
+  rumboM=((h+ang)%360+360)%360; brujOn=true;
+  var df=((rumboM-vHead+540)%360)-180; vHead=((vHead+df*0.35)%360+360)%360;
+  if(typeof e.beta==="number"){var el=Math.max(8,Math.min(90,90-e.beta)); vElev+=(el-vElev)*0.25}
+  gira(); dibuja();
 }
 $("bruj").addEventListener("click",function(){
   var g=$("guia"); function arranca(){
