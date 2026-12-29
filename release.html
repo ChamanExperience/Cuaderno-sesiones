@@ -31,6 +31,7 @@ button.s{padding:7px 10px;font-size:14px}
 .gh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:24px 0 8px;padding-top:12px;border-top:2px solid var(--line)}
 .gh h2{margin:0;flex:1;min-width:150px}
 button.env{background:#15803d;border-color:#15803d;color:#fff;font-weight:700;padding:7px 12px;font-size:14px}
+.gx{display:inline-block;width:26px;height:26px;vertical-align:-7px;margin-right:6px}
 .okt{display:inline-block;background:#15803d;color:#fff;font-weight:700;border-radius:8px;padding:3px 10px;margin-top:4px}
 label{display:block;margin:10px 0 0;font-size:14px;font-weight:600}
 label small{display:block;font-weight:400;color:var(--mut);font-size:14px}
@@ -233,6 +234,23 @@ const falta=r=>{const f=[];if(r.clase==='model'){if(!r.m.name)f.push('nombre');i
   if(!r.foto)f.push('foto');if(!r.firmado)f.push('firma');if(!ls.get('rel.phsig',''))f.push('tu firma');return f};
 const titulo=r=>r.clase==='model'?(r.m.name||'(sin nombre)'):(r.p.desc||'(propiedad sin nombre)');
 
+/* Icono de género en la lista (solo model releases), para ver de un vistazo si hay uno mal puesto.
+   Sale del texto del campo "Sex / Gender identity" tal como está escrito; no cambia nada guardado ni la hoja que se firma.
+   t = trans / no binario (bandera), f = mujer (rosa), m = hombre (azul), '' = vacío o no reconocido (gris). */
+function genero(r){
+  const g=((r.m&&r.m.gender)||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();if(!g)return '';
+  if(/trans|lgtb|lgbt|non.?binar|no.?binari|queer|kathoey|katoey|ladyboy|ข้ามเพศ|ทรานส์|กะเทย|สาวประเภทสอง|လိင်ပြောင်း/.test(g))return 't';
+  if(/(^|[^a-z])(f|fem[a-z]*|woman|women|girl|lady|mujer|chica|nina|hembra)([^a-z]|$)|หญิง|မိန်းမ|အမျိုးသမီး|^မ$/.test(g))return 'f';
+  if(/(^|[^a-z])(m|male|man|men|boy|masc[a-z]*|hombre|varon|chico|nino)([^a-z]|$)|ชาย|ကျား|အမျိုးသား|ယောက်ျား/.test(g))return 'm';
+  return '';
+}
+function iconoGenero(r){
+  const k=genero(r),t=esc((r.m&&r.m.gender)||'Sin género'),a=`class="gx" role="img" aria-label="${t}"><title>${t}</title>`;
+  if(k==='t')return `<svg viewBox="0 0 26 26" ${a}${['#e40303','#ff8c00','#ffed00','#008026','#004dff','#750787'].map((c,i)=>`<rect x="1" y="${4+i*3}" width="24" height="3" fill="${c}"/>`).join('')}<rect x="1" y="4" width="24" height="18" fill="none" stroke="#0003" stroke-width="1"/></svg>`;
+  if(k==='f')return `<svg viewBox="0 0 26 26" ${a}<circle cx="13" cy="13" r="13" fill="#ec4899"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="13" cy="10.5" r="4.6"/><path d="M13 15.1v6.4M9.8 18.4h6.4"/></g></svg>`;
+  if(k==='m')return `<svg viewBox="0 0 26 26" ${a}<circle cx="13" cy="13" r="13" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="15" r="4.6"/><path d="M14.3 11.7l5-5M15 6.5h4.5V11"/></g></svg>`;
+  return `<svg viewBox="0 0 26 26" ${a}<circle cx="13" cy="13" r="13" fill="#9ca3af"/><text x="13" y="18.5" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="-apple-system,Helvetica,Arial,sans-serif">?</text></svg>`;
+}
 /* ---- lista ---- */
 let vista='lista';
 function lista(){
@@ -251,7 +269,7 @@ function lista(){
   <div class="row"><button class="p" id="bM">+ Model</button><button class="p" id="bP">+ Property</button><button id="bF">Mis datos y firma</button></div>
   <div class="row" style="margin-top:10px"><span class="mut">Ordenar:</span><select id="or" style="width:auto;margin:0;flex:1">${[['fd','Fecha · más reciente primero'],['fa','Fecha · más antigua primero'],['sa','Sesión · A → Z'],['sd','Sesión · Z → A']].map(w=>`<option value="${w[0]}" ${o===w[0]?'selected':''}>${w[1]}</option>`).join('')}</select></div>
   ${pe.length?`<button class="env" id="bT" style="width:100%;margin-top:12px;padding:12px;font-size:16px">Enviar todos los pendientes (${pe.length})</button>`:''}
-  ${gs.map((G,gi)=>`<div class="gh"><h2>${esc(G.k)}<br><span style="text-transform:none;letter-spacing:0">${G.ok.length} de ${G.rs.length} completos</span></h2>${G.ok.length?`<button class="env" data-g="${gi}">Enviar completos (${G.ok.length})</button>`:''}</div>`+G.rs.map(r=>{const f=falta(r),M=r.clase==='model';return `<div class="card ${M?'cm':'cp'} ${f.length?'':'ok'}"><span class="tp ${M?'m':'p'}">${M?'MODEL':'PROPERTY'}</span><b>${esc(titulo(r))}</b>
+  ${gs.map((G,gi)=>`<div class="gh"><h2>${esc(G.k)}<br><span style="text-transform:none;letter-spacing:0">${G.ok.length} de ${G.rs.length} completos</span></h2>${G.ok.length?`<button class="env" data-g="${gi}">Enviar completos (${G.ok.length})</button>`:''}</div>`+G.rs.map(r=>{const f=falta(r),M=r.clase==='model';return `<div class="card ${M?'cm':'cp'} ${f.length?'':'ok'}"><span class="tp ${M?'m':'p'}">${M?'MODEL':'PROPERTY'}</span>${M?iconoGenero(r):''}<b>${esc(titulo(r))}</b>
    <div class="mut">#${n5(r.num)}</div>
    <div class="mut ${f.length?'bad':'okt'}">${f.length?'Falta: '+f.join(', '):'✓ COMPLETO'}</div>
    <div class="row" style="margin-top:8px"><button class="s" data-a="e" data-i="${r.id}">Abrir</button><button class="s" data-a="d" data-i="${r.id}">Duplicar</button><button class="s" data-a="p" data-i="${r.id}">PDF</button><button class="s" data-a="j" data-i="${r.id}">JPG</button></div></div>`}).join('')).join('')||'<p class="mut">Aún no hay ninguno.</p>'}`;
