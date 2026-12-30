@@ -318,7 +318,7 @@ async function editar(r){
   ${inp(M?'addr':'paddr',pre+'addr')}
   <div class="two">${inp('city',pre+'city')}${M?inp('state','m.state'):inp('zip','p.zip')}</div>
   <div class="two">${M?inp('zip','m.zip'):''}${inp('country',pre+'country')}</div>
-  ${M?'':`<label>${lab('own')}<select data-p="p.own">${OWN.map(w=>`<option value="${w[0]}" ${r.p.own===w[0]?'selected':''}>${w[1]}${L==='es'?' · '+w[2]:L==='th'?' · '+w[3]:L==='my'?' · '+w[4]:''}</option>`).join('')}</select></label>`+inp('signer','p.signer','text','autocapitalize="words"')}
+  ${M?'':`<label>${lab('own')}</label><div class="own">${OWN.map((w,n)=>`<label class="row" style="flex-wrap:nowrap;align-items:center;margin:6px 0"><input type="radio" name="own" data-p="p.own" value="${w[0]}" style="width:22px;height:22px;flex:none;margin:0" ${(r.p.own||'individual')===w[0]?'checked':''}><span>${w[1]}${L==='es'?' · '+w[2]:L==='th'?' · '+w[3]:L==='my'?' · '+w[4]:''}</span></label>`).join('')}</div>`+inp('signer','p.signer','text','autocapitalize="words"')}
   <div class="two">${inp('phone',pre+'phone','tel')}${inp('email',pre+'email','email')}</div>
   ${M?`<div class="two">${inp('gender','m.gender','text','placeholder="Female"')}${inp('eth','m.eth','text','placeholder="Southeast Asian"')}</div>`:''}
   <label>${lab('photo')}</label><div class="row"><div class="foto" id="ft" style="${B.photo?`background-image:url(${B.photo})`:''}"></div><input type="file" accept="image/*" id="fi" style="width:auto;flex:1"></div>
@@ -412,15 +412,16 @@ async function hoja(r){
   const ph=await img(B.photo);if(ph){const k=Math.min((RW-19)/ph.width,360/ph.height),w=ph.width*k,h=ph.height*k;x.drawImage(ph,X+(RW-w)/2,py+10+(360-h)/2,w,h)}
   x.fillStyle='#000';y=py+380+39;
   const Hd=t=>{x.font=fRb;x.fillText(t,X,y);y+=P};
+  const FN=M?'Full Legal Name :':'Full Legal Name (print):',Lv=(a,b)=>{if(String(b||'').trim())L(a,b)};
   const L=(a,b)=>{for(const t of partir(a+' '+(b||''),fRe,RW)){x.fillText(t,X,y);y+=P}};
   const D=(a,iso)=>{const[yy,mm,dd]=(iso||'--').split('-');let cx=X;for(const[t,f]of[[a+' Month ',fRe],[mm||'',fRb],[' | Day ',fRe],[dd||'',fRb],[' | Year ',fRe],[yy||'',fRb]]){x.font=f;x.fillText(t,cx,y);cx+=x.measureText(t).width}y+=P};
   const Sg=async s=>{const t=y-5.4;x.font=fRe;x.fillText('Signature:',X,y+10.6);x.strokeStyle='#c7c7c7';x.lineWidth=2;x.strokeRect(X+103,t+1,RW-103,50);
     const i=await img(s);if(i){const k=Math.min((RW-140)/i.width,42/i.height),w=i.width*k,h=i.height*k;x.drawImage(i,X+103+(RW-103-w)/2,t+1+(50-h)/2,w,h)}y+=85.6;D('Date Signed:',r.date)};
-  Hd('Creator / Shoot Information');L('Full Legal Name (print):',ls.get('rel.phname',''));await Sg(ls.get('rel.phsig',''));
+  Hd('Creator / Shoot Information');L(FN,ls.get('rel.phname',''));await Sg(ls.get('rel.phsig',''));
   D('Shoot Date:',r.shoot.date);L('Shoot Country:',r.shoot.country);L('Shoot State/Province:',r.shoot.state);L('Shoot Description/Ref. (if applicable):',r.shoot.ref);y+=P;
   if(M){
-    Hd('Model Information');L('Full Legal Name (print):',r.m.name);D('Date of Birth:',r.m.dob);if(edad(r)<18)L('Parent / Guardian Full Legal Name (print):',r.m.guard);y+=P;
-    Hd('Model (or Guardian*) Contact Information');L('Residence Address:',r.m.addr);L('Town/City: ',r.m.city);L('State/Province:',r.m.state);L('Zip/Postal Code:',r.m.zip);L('Country: ',r.m.country);L('Phone:',r.m.phone);L('Email:',r.m.email);y+=P;
+    Hd('Model Information');L(FN,r.m.name);D('Date of Birth:',r.m.dob);if(edad(r)<18)L('Parent / Guardian Full Legal Name (print):',r.m.guard);y+=P;
+    Hd('Model (or Guardian*) Contact Information');Lv('Residence Address:',r.m.addr);Lv('Town/City: ',r.m.city);Lv('State/Province:',r.m.state);Lv('Zip/Postal Code:',r.m.zip);Lv('Country: ',r.m.country);Lv('Phone:',r.m.phone);Lv('Email:',r.m.email);y+=P;
     Hd('Voluntary information to be completed by Model:');L('Sex / Gender identity:',r.m.gender);L('Race / Ethnicity:',r.m.eth);await Sg(B.sig);
   }else{
     Hd('Property Information');x.fillStyle='#777';for(const t of partir('Describe Property covered by release including address if real estate or, if intellectual property, details of any registration / other description.',fIt,RW)){x.fillText(t,X,y);y+=20.5}x.fillStyle='#000';
